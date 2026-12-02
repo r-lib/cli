@@ -161,9 +161,9 @@
         cli_text("This is a {.field field} (after)")
       })
     Message
-      This is a field (before)
+      This is a 'field' (before)
       This is a FIELD (during)
-      This is a field (after)
+      This is a 'field' (after)
 
 # transform [ansi]
 
