@@ -74,6 +74,9 @@
 
 * New `{.num}` and `{.bytes}` inline styles to format numbers
   and bytes (@m-muecke, #644, #588, #643).
+  
+* New bullet styles for TODOs ("[]") and questions ("?") 
+  (@jameslairdsmith, #779).
 
 * Make `pluralize()` support values exceeding `.Machine$integer.max` (@mcol,
   #773).
