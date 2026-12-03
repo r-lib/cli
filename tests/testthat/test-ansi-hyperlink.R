@@ -278,6 +278,44 @@ test_that("ST hyperlinks", {
   )
 })
 
+test_that("POSIX file hyperlinks use Windows drive paths", {
+  local_clean_cli_context()
+  local_mocked_bindings(is_windows = function() TRUE)
+  withr::local_envvar(R_CLI_HYPERLINK_MODE = "posix")
+
+  link <- construct_file_link(parse_file_link_params("D:\\work\\sample.R:12:3"))
+  expect_equal(link$url, "file:///D:/work/sample.R")
+  expect_equal(link$params, list(line = "12", col = "3"))
+  expect_equal(abs_path("c:/readme"), "file:///c:/readme")
+  expect_equal(
+    abs_path("nested\\sample.R"),
+    abs_path(file.path(getwd(), "nested", "sample.R"))
+  )
+  expect_equal(
+    abs_path("\\\\server\\share\\readme"),
+    "file://server/share/readme"
+  )
+  expect_equal(
+    abs_path("file://server/share/readme"),
+    "file://server/share/readme"
+  )
+
+  withr::local_options(cli.hyperlink_mode = "rstudio")
+  expect_equal(abs_path("D:/work/sample.R"), "file://D:/work/sample.R")
+})
+
+test_that("the hyperlink mode option controls ANSI string terminators", {
+  local_clean_cli_context()
+  withr::local_envvar(R_CLI_HYPERLINK_MODE = "rstudio")
+  withr::local_options(cli.hyperlink = TRUE, cli.hyperlink_mode = "posix")
+  link <- style_hyperlink("ab", "https://example.com")
+  target <- "\033]8;;https://example.com\033\\"
+  end <- "\033]8;;\033\\"
+  expect_equal(as.character(link), paste0(target, "ab", end))
+  expect_equal(as.character(ansi_simplify(link)), paste0(target, "ab", end))
+  expect_equal(as.character(ansi_substr(link, 1, 1)), paste0(target, "a", end))
+})
+
 test_that("ansi_has_hyperlink_support", {
   local_clean_cli_context()
 

@@ -199,13 +199,23 @@ abs_path1 <- function(x) {
   if (grepl("^file://", x)) {
     return(x)
   }
-  if (grepl("^/", x)) {
-    return(paste0("file://", x))
+
+  windows <- is_windows()
+  posix <- windows && .Call(clic_hyperlink_mode_posix)
+  if (posix) {
+    x <- chartr("\\", "/", x)
   }
-  if (is_windows() && grepl("^[a-zA-Z]:", x)) {
-    return(paste0("file://", x))
+  if (!grepl("^/", x) && !(windows && grepl("^[a-zA-Z]:", x))) {
+    x <- file.path(getwd(), x)
   }
-  paste0("file://", file.path(getwd(), x))
+
+  if (posix && startsWith(x, "//")) {
+    return(paste0("file:", x))
+  }
+  if (posix && grepl("^[a-zA-Z]:/", x)) {
+    x <- paste0("/", x)
+  }
+  paste0("file://", x)
 }
 
 # -- {.fun} ---------------------------------------------------------------
@@ -373,7 +383,7 @@ style_hyperlink <- function(text, url, params = NULL) {
     )
   }
 
-  if (Sys.getenv("R_CLI_HYPERLINK_MODE") == "posix") {
+  if (.Call(clic_hyperlink_mode_posix)) {
     ST <- "\033\\"
   } else {
     ST <- "\u0007"

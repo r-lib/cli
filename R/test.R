@@ -119,6 +119,7 @@ test_that_cli <- function(
         )
         withr::local_options(
           cli.hyperlink = links,
+          cli.hyperlink_mode = NULL,
           cli.hyperlink_help = links,
           cli.hyperlink_run = links,
           cli.hyperlink_vignette = links,
@@ -129,6 +130,7 @@ test_that_cli <- function(
         )
         withr::local_envvar(
           R_CLI_HYPERLINK_FILE_URL_FORMAT = NA_character_,
+          R_CLI_HYPERLINK_MODE = NA_character_,
           R_CLI_HYPERLINK_RUN_URL_FORMAT = NA_character_,
           R_CLI_HYPERLINK_HELP_URL_FORMAT = NA_character_,
           R_CLI_HYPERLINK_VIGNETTE_URL_FORMAT = NA_character_
@@ -150,6 +152,7 @@ local_clean_cli_context <- function(.local_envir = parent.frame()) {
   withr::local_options(
     .local_envir = .local_envir,
     cli.hyperlink = NULL,
+    cli.hyperlink_mode = NULL,
     cli.hyperlink_run = NULL,
     cli.hyperlink_help = NULL,
     cli.hyperlink_vignette = NULL,
@@ -164,6 +167,7 @@ local_clean_cli_context <- function(.local_envir = parent.frame()) {
   withr::local_envvar(
     .local_envir = .local_envir,
     R_CLI_HYPERLINKS = NA_character_,
+    R_CLI_HYPERLINK_MODE = NA_character_,
     R_CLI_HYPERLINK_RUN = NA_character_,
     R_CLI_HYPERLINK_HELP = NA_character_,
     R_CLI_HYPERLINK_VIGNETTE = NA_character_,
