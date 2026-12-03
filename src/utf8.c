@@ -4,6 +4,7 @@
  */
 
 #include "charwidth.h"
+#include "emoji-variation.h"
 #include "graphbreak.h"
 #include "cli.h"
 #include "errors.h"
@@ -72,6 +73,15 @@ static int display_width_map[7] = {
   /* CHARWIDTH_EMOJI =     */ 2
 };
 
+// U+FE0F (EF B8 8F in UTF-8) selects emoji presentation for these bases.
+static int charwidth_with_variation(int32_t code, const uint8_t *next) {
+  if (next[0] == 0xef && next[1] == 0xb8 && next[2] == 0x8f &&
+      has_emoji_variation(code)) {
+    return CHARWIDTH_EMOJI;
+  }
+  return charwidth(code);
+}
+
 #define NEXT() do {                                             \
     iter->cnd = iter->nxt_ptr;                                  \
     if (*(iter->nxt_ptr) == '\0') {                             \
@@ -90,7 +100,8 @@ static int display_width_map[7] = {
         }                                                       \
       }                                                         \
       if (iter->nxt_prop != -1) {                               \
-        iter->nxt_cw = charwidth(iter->nxt_code);               \
+        iter->nxt_cw = charwidth_with_variation(                \
+          iter->nxt_code, iter->nxt_ptr);                       \
       }                                                         \
     }                                                           \
   } while (0)
@@ -316,6 +327,17 @@ void clic_utf8_graphscan_next(struct grapheme_iterator *iter,
   return;
 }
 
+int clic_utf8_string_width(const char *str) {
+  struct grapheme_iterator iter;
+  int total = 0, width;
+  clic_utf8_graphscan_make(&iter, (const uint8_t*) str, /* width = */ 1);
+  while (iter.nxt_prop != -1) {
+    clic_utf8_graphscan_next(&iter, NULL, &width);
+    total += width;
+  }
+  return total;
+}
+
 SEXP clic_utf8_display_width(SEXP x) {
   R_xlen_t i, len = XLENGTH(x);
   SEXP res = PROTECT(allocVector(INTSXP, len));
@@ -326,16 +348,7 @@ SEXP clic_utf8_display_width(SEXP x) {
     if (x1 == NA_STRING) {
       pres[i] = NA_INTEGER;
     } else {
-      struct grapheme_iterator iter;
-      const uint8_t *chr = (const uint8_t*) CHAR(x1);
-      clic_utf8_graphscan_make(&iter, chr, /* width= */ 1);
-      int len = 0;
-      int width;
-      while (iter.nxt_prop != -1) {
-        clic_utf8_graphscan_next(&iter, NULL, &width);
-        len += width;
-      }
-      pres[i] = len;
+      pres[i] = clic_utf8_string_width(CHAR(x1));
     }
   }
 

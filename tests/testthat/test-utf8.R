@@ -98,6 +98,42 @@ test_that("utf8_graphemes", {
   expect_equal(utf8_graphemes(str2), exp2)
 })
 
+test_that("emoji presentation changes display width for eligible characters", {
+  x <- c(
+    "\u26a0",
+    "\u26a0\ufe0e",
+    "\u26a0\ufe0f",
+    "\u2764\ufe0f",
+    "\u2705",
+    "#\ufe0f\u20e3",
+    "\u2764\ufe0f\u200d\U0001f525",
+    "A\ufe0f",
+    "\u2605\ufe0f",
+    "\ufe0f",
+    "\u2764\u0301\ufe0f"
+  )
+  width <- c(1L, 1L, 2L, 2L, 2L, 2L, 2L, 1L, 1L, 0L, 1L)
+  expect_equal(utf8_nchar(x, "width"), width)
+  expect_equal(ansi_nchar(paste0("\033[31m", x, "\033[39m"), "width"), width)
+  expect_equal(utf8_nchar(x, "graphemes"), rep(1L, length(x)))
+
+  icons <- c("\u2705", "\u26a0\ufe0f")
+  expect_equal(as.character(ansi_align(icons, width = 3L)), paste0(icons, " "))
+})
+
+test_that("ANSI styles can change inside an emoji presentation sequence", {
+  x <- c(
+    "\u26a0\u001b[31m\ufe0f\u001b[39m",
+    "\u2764\ufe0f\u001b[31m\u200d\U0001f525\u001b[39m"
+  )
+  expect_equal(ansi_nchar(x, "width"), c(2L, 2L))
+  padded <- paste0(strrep("x", 4095L), x[1])
+  expect_equal(
+    ansi_nchar(c(padded, NA, "", "a"), "width"),
+    c(4097L, NA, 0L, 1L)
+  )
+})
+
 test_that("errors", {
   expect_snapshot_error(
     fix_r_utf8_output("\x02\xff\xfe \x03\xff\xfe \x03\xff\xfe")
