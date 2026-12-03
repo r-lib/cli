@@ -150,3 +150,67 @@ test_that("unloading stops the thread", {
   expect_equal(out$between, out$before + 1L)
   expect_equal(out$after, out$between - 1L)
 })
+
+test_that("the C API updates a bar owned by R", {
+  skip_on_cran()
+  withr::local_options(cli.progress_handlers_only = "logger")
+  dll <- make_c_function(test_path("progress-1.c"), linkingto = "cli")
+  on.exit(dyn.unload(dll[["path"]]), add = TRUE)
+
+  update <- function(quiet) {
+    id <- cli_progress_bar(total = 10L, quiet = quiet)
+    bar <- cli_progress_get(id)
+    .Call(dll$clitest__progress_borrow, bar)
+    cli_progress_update(set = 4L, total = 12L, id = id)
+    .Call(dll$clitest__progress_borrow, bar)
+    bar$current
+  }
+
+  before <- cli_progress_num()
+  out <- capture.output(current <- update(FALSE))
+  expect_identical(current, 5.5)
+  expect_match(tail(out, 1), "5.5/12 terminated \\(done\\)")
+  expect_identical(cli_progress_num(), before)
+  expect_identical(capture.output(current <- update(TRUE)), character())
+  expect_identical(current, 5.5)
+  expect_identical(cli_progress_num(), before)
+
+  replace_current <- function(terminate) {
+    first <- cli_progress_bar()
+    second <- cli_progress_bar(quiet = TRUE)
+    terminate(first)
+    expect_identical(cli_progress_get(), cli_progress_get(second))
+  }
+  capture.output(replace_current(cli_progress_done))
+  capture.output(replace_current(function(id) {
+    .Call(dll$clitest__progress_finish, cli_progress_get(id))
+  }))
+
+  half_delay <- function(total) {
+    cli_progress_bar(total = total)
+    bar <- cli_progress_get()
+    bar$show_50 <- -Inf
+    bar$show_after <- Inf
+    .Call(dll$clitest__progress_half_delay, bar)
+    bar$current
+  }
+  for (total in list(8L, NA)) {
+    out <- capture.output(current <- cli_with_ticks(half_delay(total)))
+    expect_identical(current, 3)
+    expect_length(grep("updated$", out), if (is.na(total)) 0L else 3L)
+  }
+
+  withr::local_options(
+    cli.progress_handlers_only = "cli",
+    cli.ansi = FALSE,
+    cli.dynamic = FALSE
+  )
+  from_c <- function(bar) .Call(dll$clitest__progress_borrow, bar)
+  format_in_owner <- function() {
+    label <- "Files"
+    cli_progress_bar(format = "{label}: {cli::pb_current}", clear = FALSE)
+    from_c(cli_progress_get())
+  }
+  out <- capture_cli_messages(format_in_owner())
+  expect_match(out, "Files: 1.5", all = FALSE)
+})

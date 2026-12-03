@@ -19,6 +19,8 @@
 * `cli_progress_bar()` has a new argument `quiet`. If TRUE, then
   progress bar will be suppressed.
 
+* `cli_progress_get()` retrieves an R progress bar for updates through the C API (#850, @Boulea7).
+
 * Hyperlinks containing `fs_path` objects (or any object with a
   `class-map` entry that itself creates a hyperlink) now generate the
   correct ANSI escape sequences (#683).

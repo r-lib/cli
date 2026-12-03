@@ -296,10 +296,10 @@ void cli_progress_set(SEXP bar, double set) {
       cli__progress_update(bar);
     } else {
       SEXP show_50 = PROTECT(clic__find_var(bar, PROTECT(Rf_install("show_50"))));
-      SEXP total = PROTECT(clic__find_var(bar, PROTECT(Rf_install("total"))));
+      double total = Rf_asReal(PROTECT(clic__find_var(bar, PROTECT(Rf_install("total")))));
       if (now > REAL(show_50)[0] &&
-          REAL(total)[0] != NA_REAL &&
-          set <= REAL(total)[0] / 2) {
+          !ISNAN(total) &&
+          set <= total / 2) {
         cli__progress_update(bar);
       }
       UNPROTECT(4);
@@ -316,7 +316,7 @@ void cli_progress_add(SEXP bar, double inc) {
     return;
   }
   SEXP current = PROTECT(Rf_install("current"));
-  double crnt = REAL(PROTECT(clic__find_var(bar, current)))[0];
+  double crnt = Rf_asReal(PROTECT(clic__find_var(bar, current)));
   Rf_defineVar(current, PROTECT(ScalarReal(crnt + inc)), bar);
   if (*cli_timer_flag) {
     if (cli__reset) *cli_timer_flag = 0;
@@ -326,10 +326,10 @@ void cli_progress_add(SEXP bar, double inc) {
       cli__progress_update(bar);
     } else {
       SEXP show_50 = PROTECT(clic__find_var(bar, PROTECT(Rf_install("show_50"))));
-      SEXP total = PROTECT(clic__find_var(bar, PROTECT(Rf_install("total"))));
+      double total = Rf_asReal(PROTECT(clic__find_var(bar, PROTECT(Rf_install("total")))));
       if (now > REAL(show_50)[0] &&
-          REAL(total)[0] != NA_REAL &&
-          crnt + inc <= REAL(total)[0] / 2) {
+          !ISNAN(total) &&
+          crnt + inc <= total / 2) {
         cli__progress_update(bar);
       }
       UNPROTECT(4);
@@ -387,7 +387,7 @@ void cli_progress_update(SEXP bar, double set, double inc, int force) {
     Rf_defineVar(current, PROTECT(ScalarReal(set)), bar);
     UNPROTECT(1);
   } else {
-    crnt = REAL(PROTECT(clic__find_var(bar, current)))[0];
+    crnt = Rf_asReal(PROTECT(clic__find_var(bar, current)));
     if (inc != 0) {
       crnt = crnt + inc;
       Rf_defineVar(current, PROTECT(ScalarReal(crnt)), bar);
@@ -405,10 +405,10 @@ void cli_progress_update(SEXP bar, double set, double inc, int force) {
       cli__progress_update(bar);
     } else {
       SEXP show_50 = PROTECT(clic__find_var(bar, PROTECT(Rf_install("show_50"))));
-      SEXP total = PROTECT(clic__find_var(bar, PROTECT(Rf_install("total"))));
+      double total = Rf_asReal(PROTECT(clic__find_var(bar, PROTECT(Rf_install("total")))));
       if (now > REAL(show_50)[0] &&
-          REAL(total)[0] != NA_REAL &&
-          crnt <= REAL(total)[0] / 2) {
+          !ISNAN(total) &&
+          crnt <= total / 2) {
         cli__progress_update(bar);
       }
       UNPROTECT(4);

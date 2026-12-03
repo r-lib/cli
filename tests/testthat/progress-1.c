@@ -82,3 +82,23 @@ SEXP clitest__progress_update3() {
   UNPROTECT(1);
   return ScalarLogical(!Rf_isNull(bar));
 }
+
+SEXP clitest__progress_borrow(SEXP bar) {
+  cli_progress_init_timer();
+  cli_progress_add(bar, 1);
+  cli_progress_update(bar, -1, 0.5, 1);
+  return R_NilValue;
+}
+
+SEXP clitest__progress_half_delay(SEXP bar) {
+  cli_progress_init_timer();
+  cli_progress_set(bar, 1);
+  cli_progress_add(bar, 1);
+  cli_progress_update(bar, -1, 1, 0);
+  return R_NilValue;
+}
+
+SEXP clitest__progress_finish(SEXP bar) {
+  cli_progress_done(bar);
+  return R_NilValue;
+}
