@@ -232,3 +232,17 @@ test_that("no progress bar when quiet = TRUE", {
   # No messages to display
   expect_snapshot(capture_cli_messages(fun()))
 })
+
+test_that("cli_progress_get resolves the current bar and explicit IDs", {
+  withr::local_options(cli.progress_handlers_only = character())
+  test <- function() {
+    id <- cli_progress_bar()
+    other <- cli_progress_bar(current = FALSE)
+    expect_identical(cli_progress_get(), cli_progress_get(id))
+    expect_identical(cli_progress_get(other)$id, other)
+    expect_snapshot(error = TRUE, cli_progress_get(1L))
+  }
+  test()
+  expect_snapshot(error = TRUE, cli_progress_get("missing"))
+  expect_snapshot(error = TRUE, cli_progress_get(), transform = transform_env)
+})

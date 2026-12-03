@@ -1,8 +1,8 @@
 #' cli progress bars
 #'
 #' @description
-#' This is the reference manual of the three functions that create,
-#' update and terminate progress bars. For a tutorial see the
+#' This is the reference manual for creating, updating and terminating
+#' progress bars. For a tutorial see the
 #' [cli progress bars](https://cli.r-lib.org/articles/progress.html).
 #'
 #' `cli_progress_bar()` creates a new progress bar.
@@ -355,10 +355,12 @@ cli_progress_bar <- function(
   bar$clear <- clear
   bar$auto_terminate <- auto_terminate
   bar$envkey <- if (current) envkey else NULL
+  bar$caller <- .envir
   bar$current <- 0L
   bar$start <- start
   bar$tick <- 0L
   bar$extra <- extra
+  bar$handlers <- list()
   clienv$progress[[id]] <- bar
   if (current) {
     if (!is.null(clienv$progress_ids[[envkey]]) && !quiet) {
@@ -371,14 +373,14 @@ cli_progress_bar <- function(
     clienv$progress_ids[[envkey]] <- id
   }
 
-  if (!quiet) {
-    if (.auto_close && envkey != clienv$globalenv) {
-      defer(
-        cli_progress_done(id = id, .envir = .envir, result = "auto"),
-        envir = .envir
-      )
-    }
+  if (.auto_close && envkey != clienv$globalenv) {
+    defer(
+      cli_progress_done(id = id, .envir = .envir, result = "auto"),
+      envir = .envir
+    )
+  }
 
+  if (!quiet) {
     opt <- options(cli__pb = bar)
     on.exit(options(opt), add = TRUE)
 
@@ -392,6 +394,34 @@ cli_progress_bar <- function(
 }
 
 #' @description
+#' `cli_progress_get()` retrieves an active bar for use with the
+#' [C progress API][progress-c]. Pass the object to `.Call()` and use it as
+#' the `bar` argument in C. Call `cli_progress_init_timer()` before using
+#' `CLI_SHOULD_TICK` in a compilation unit that receives a bar from R.
+#' R can still update the bar by id. Its usual automatic cleanup applies.
+#' Use the object only while the bar is active.
+#'
+#' @return `cli_progress_get()` returns the progress bar object. Its fields
+#'   are internal to cli.
+#' @name cli_progress_bar
+#' @export
+
+cli_progress_get <- function(id = NULL, .envir = parent.frame()) {
+  id <- id %||% clienv$progress_ids[[format(.envir)]]
+  if (is.null(id)) {
+    stop("Cannot find current progress bar for `", format(.envir), "`")
+  }
+  if (!is_string(id)) {
+    stop("`id` must be a progress bar ID (a single string).")
+  }
+  pb <- clienv$progress[[id]]
+  if (is.null(pb)) {
+    stop("Cannot find progress bar `", id, "`")
+  }
+  pb
+}
+
+#' @description
 #' `cli_progress_update()` updates the state of a progress bar, and
 #' potentially the display as well.
 #'
@@ -400,9 +430,8 @@ cli_progress_bar <- function(
 #' @param set Set the current number of progress units to this value.
 #'   Ignored if `NULL`.
 #' @param status New status string of the progress bar, if not `NULL`.
-#' @param id Progress bar to update or terminate. If `NULL`, then the
-#'   current progress bar of the calling function (or `.envir` if
-#'   specified) is updated or terminated.
+#' @param id Progress bar id. If `NULL`, use the current progress bar of the
+#'   calling function (or `.envir` if specified).
 #' @param force Whether to force a display update, even if no update is
 #'   due.
 #'
@@ -551,12 +580,20 @@ cli_progress_done <- function(
     }
   }
 
-  clienv$progress[[id]] <- NULL
-  if (!is.null(pb$envkey)) {
+  progress_unregister(pb)
+  invisible(TRUE)
+}
+
+progress_unregister <- function(pb) {
+  if (!is.null(pb$id)) {
+    clienv$progress[[pb$id]] <- NULL
+  }
+  if (
+    !is.null(pb$envkey) &&
+      identical(clienv$progress_ids[[pb$envkey]], pb$id)
+  ) {
     clienv$progress_ids[[pb$envkey]] <- NULL
   }
-
-  invisible(TRUE)
 }
 
 #' Add text output to a progress bar

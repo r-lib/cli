@@ -2,6 +2,7 @@
 % Please edit documentation in R/progress-client.R
 \name{cli_progress_bar}
 \alias{cli_progress_bar}
+\alias{cli_progress_get}
 \alias{cli_progress_update}
 \alias{cli_progress_done}
 \title{cli progress bars}
@@ -22,6 +23,8 @@ cli_progress_bar(
   .auto_close = TRUE,
   .envir = parent.frame()
 )
+
+cli_progress_get(id = NULL, .envir = parent.frame())
 
 cli_progress_update(
   inc = NULL,
@@ -103,15 +106,14 @@ from the global environment, e.g. from a script.)}
 \item{.envir}{The environment to use for auto-termination and for glue
 substitution. It is also used to find and set the current progress bar.}
 
+\item{id}{Progress bar id. If \code{NULL}, use the current progress bar of the
+calling function (or \code{.envir} if specified).}
+
 \item{inc}{Increment in progress units. This is ignored if \code{set} is
 not \code{NULL}.}
 
 \item{set}{Set the current number of progress units to this value.
 Ignored if \code{NULL}.}
-
-\item{id}{Progress bar to update or terminate. If \code{NULL}, then the
-current progress bar of the calling function (or \code{.envir} if
-specified) is updated or terminated.}
 
 \item{force}{Whether to force a display update, even if no update is
 due.}
@@ -124,17 +126,27 @@ It can be one of \code{"done"}, \code{"failed"}, \code{"clear"}, and \code{"auto
 \code{cli_progress_bar()} returns the id of the new progress bar.
 The id is a string constant.
 
+\code{cli_progress_get()} returns the progress bar object. Its fields
+are internal to cli.
+
 \code{cli_progress_update()} returns the id of the progress bar,
 invisibly.
 
 \code{cli_progress_done()} returns \code{TRUE}, invisibly, always.
 }
 \description{
-This is the reference manual of the three functions that create,
-update and terminate progress bars. For a tutorial see the
+This is the reference manual for creating, updating and terminating
+progress bars. For a tutorial see the
 \href{https://cli.r-lib.org/articles/progress.html}{cli progress bars}.
 
 \code{cli_progress_bar()} creates a new progress bar.
+
+\code{cli_progress_get()} retrieves an active bar for use with the
+\link[=progress-c]{C progress API}. Pass the object to \code{.Call()} and use it as
+the \code{bar} argument in C. Call \code{cli_progress_init_timer()} before using
+\code{CLI_SHOULD_TICK} in a compilation unit that receives a bar from R.
+R can still update the bar by id. Its usual automatic cleanup applies.
+Use the object only while the bar is active.
 
 \code{cli_progress_update()} updates the state of a progress bar, and
 potentially the display as well.
