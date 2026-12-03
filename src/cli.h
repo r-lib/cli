@@ -31,6 +31,7 @@ SEXP clic_xxhash64(SEXP strs);
 SEXP clic_xxhash64_raw(SEXP r);
 SEXP clic_xxhash64_file(SEXP paths);
 SEXP clic_tty_size(void);
+SEXP clic_hyperlink_mode_posix(void);
 SEXP clic_ansi_simplify(SEXP x, SEXP keep_csi);
 SEXP clic_ansi_substr(SEXP x, SEXP start, SEXP stop);
 SEXP clic_ansi_html(SEXP x, SEXP keep_csi);

@@ -1,5 +1,7 @@
 # cli (development version)
 
+* Setting `cli.hyperlink_mode` or `R_CLI_HYPERLINK_MODE` to `"posix"` now gives Windows file links a URI such as `file:///C:/work/report.R` (#676, @Boulea7).
+
 * The Shiny progress handler is now only used when there is an active
   Shiny session, so progress bars don't error in the `global.R` file or the
   `onStart` hook of a Shiny app (#857).
