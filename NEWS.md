@@ -1,12 +1,25 @@
 # cli (development version)
 
+* The Shiny progress handler is now only used when there is an active
+  Shiny session, so progress bars don't error in the `global.R` file or the
+  `onStart` hook of a Shiny app (#857).
+
+* Progress bars now use a compact, append-only display when running under
+  an LLM coding agent: no bars or spinners, and at most one line every 10
+  seconds (configurable with `cli.progress_llm_interval`), plus a final
+  line. This is implemented by the new `llm` progress handler.
+
+* The `logger` progress handler and the `pb_timestamp` progress variable
+  now report timestamps in UTC, matching their `+00:00` suffix. Previously
+  they used local time.
+
 * `pluralize()` preserves non-missing vector elements when other elements are
   `NA`, and applies `.na` before collapsing the vector (#717).
 
 * New `cli_extract_vars()` function to extract variable and function names
   from cli format strings without evaluating them (#750, @MichaelChirico).
 
-* `cli_progress_bar()` has a new argument `quiet`. If TRUE, then 
+* `cli_progress_bar()` has a new argument `quiet`. If TRUE, then
   progress bar will be suppressed.
 
 * Hyperlinks containing `fs_path` objects (or any object with a
@@ -64,6 +77,9 @@
 
 * New `{.num}` and `{.bytes}` inline styles to format numbers
   and bytes (@m-muecke, #644, #588, #643).
+
+* Make `pluralize()` support values exceeding `.Machine$integer.max` (@mcol,
+  #773).
 
 # cli 3.6.5
 

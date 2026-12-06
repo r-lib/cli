@@ -27,6 +27,29 @@ capture_cli_messages <- function(expr) {
   msgs
 }
 
+# testthat's parallel workers are callr sessions, and they forward every
+# `callr_message` condition to the main process, which prints it. Messages
+# from a callr subprocess of a test are signalled again in the worker, so
+# they would leak to the test output. This runs callr's default handler
+# for them here, like callr would, and then muffles them.
+handle_callr_messages <- function(expr) {
+  withCallingHandlers(
+    expr,
+    callr_message = function(msg) {
+      for (cl in class(msg)) {
+        hnd <- getOption(paste0("callr.condition_handler_", cl))
+        if (is.function(hnd)) {
+          hnd(msg)
+          break
+        }
+      }
+      if (!is.null(msg$muffle) && !is.null(findRestart(msg$muffle))) {
+        invokeRestart(msg$muffle)
+      }
+    }
+  )
+}
+
 capt <- function(expr, print_it = TRUE) {
   pr <- if (print_it) print else identity
   paste(capture.output(pr(expr)), collapse = "\n")
@@ -227,12 +250,27 @@ r_pty <- function(.envir = parent.frame()) {
     skip("Needs Linux or macOS")
   }
 
+  # With a non-dumb TERM, GNU readline >= 8.1 turns on bracketed paste mode
+  # and writes \033[?2004h / \033[?2004l around every prompt. That breaks
+  # the snapshots, so turn it off.
+  inputrc <- tempfile()
+  writeLines("set enable-bracketed-paste off", inputrc)
+  defer(unlink(inputrc), envir = .envir)
+
   r <- file.path(R.home("bin"), "R")
   p <- processx::process$new(
     r,
     c("-q", "--slave", "--vanilla"),
     pty = TRUE,
-    env = c("current", R_CLI_HIDE_CURSOR = "false", R_LIBS = .libPaths()[1])
+    # TERM: testthat's parallel workers are callr sessions, which set
+    # TERM=dumb, and then has_keypress_support() is FALSE in the child.
+    env = c(
+      "current",
+      R_CLI_HIDE_CURSOR = "false",
+      R_LIBS = .libPaths()[1],
+      TERM = "xterm",
+      INPUTRC = inputrc
+    )
   )
 
   defer(
