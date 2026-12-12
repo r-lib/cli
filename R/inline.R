@@ -399,17 +399,22 @@ glue_cmd <- function(
   .eval = TRUE
 ) {
   str <- paste0(unlist(list(...), use.names = FALSE), collapse = "")
+  hidden <- hide_plural_quotes(str)
   values <- new.env(parent = emptyenv())
   transformer <- make_cmd_transformer(values, .call = .call, .eval = .eval)
   pstr <- glue(
-    str,
+    hidden$text,
     .envir = .envir,
     .transformer = transformer,
     .cli = TRUE,
     .trim = .trim
   )
   glue_delay(
-    str = post_process_plurals(pstr, values),
+    str = restore_plural_quotes(
+      post_process_plurals(pstr, values),
+      hidden$sq,
+      hidden$dq
+    ),
     values = values
   )
 }

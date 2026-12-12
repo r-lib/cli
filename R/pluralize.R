@@ -114,6 +114,79 @@ process_plural <- function(qty, code) {
   }
 }
 
+# Glue parses `{...}` expressions as R code, so quote characters inside
+# `{?}` pluralization directives (for example the apostrophe in the
+# French `l{?'/es }objet`) make it fail with "Unterminated quote" before
+# the transformer ever sees the directive. Replace quotes inside `{?}`
+# directives with unique placeholders before calling glue, and restore
+# them in the result (#761).
+
+hide_plural_quotes <- function(text) {
+  sq <- paste0(random_id(), "sq")
+  dq <- paste0(random_id(), "dq")
+  while (
+    any(grepl(sq, text, fixed = TRUE) | grepl(dq, text, fixed = TRUE))
+  ) {
+    sq <- paste0(random_id(), "sq")
+    dq <- paste0(random_id(), "dq")
+  }
+  text <- vapply(
+    text,
+    hide_plural_quotes_one,
+    character(1),
+    sq = sq,
+    dq = dq,
+    USE.NAMES = FALSE
+  )
+  list(text = text, sq = sq, dq = dq)
+}
+
+hide_plural_quotes_one <- function(text, sq, dq) {
+  if (is.na(text)) {
+    return(text)
+  }
+  m <- gregexpr("\\{\\?[^}]*\\}", text, perl = TRUE)[[1]]
+  if (m[1] == -1) {
+    return(text)
+  }
+  lens <- attr(m, "match.length")
+  for (i in rev(seq_along(m))) {
+    seg <- substr(text, m[i], m[i] + lens[i] - 1)
+    seg <- gsub("'", sq, seg, fixed = TRUE)
+    seg <- gsub('"', dq, seg, fixed = TRUE)
+    text <- paste0(
+      substr(text, 1, m[i] - 1),
+      seg,
+      substr(text, m[i] + lens[i], nchar(text))
+    )
+  }
+  text
+}
+
+hide_plural_quotes_in_dots <- function(dots) {
+  is_chr <- vapply(dots, is.character, logical(1))
+  all_text <- unlist(dots[is_chr], use.names = FALSE)
+  hidden <- hide_plural_quotes(all_text)
+  if (any(is_chr)) {
+    pos <- 1L
+    for (i in which(is_chr)) {
+      len <- length(dots[[i]])
+      if (len > 0) {
+        dots[[i]] <- hidden$text[pos:(pos + len - 1)]
+        pos <- pos + len
+      }
+    }
+  }
+  hidden$dots <- dots
+  hidden
+}
+
+restore_plural_quotes <- function(text, sq, dq) {
+  text[] <- gsub(sq, "'", text, fixed = TRUE)
+  text[] <- gsub(dq, '"', text, fixed = TRUE)
+  text
+}
+
 post_process_plurals <- function(str, values) {
   if (!values$postprocess) {
     return(str)
@@ -212,6 +285,11 @@ pluralize <- function(
     }
   }
 
-  raw <- glue::glue(..., .envir = .envir, .transformer = tf, .comment = "")
-  post_process_plurals(raw, values)
+  hidden <- hide_plural_quotes_in_dots(list(...))
+  raw <- do.call(
+    glue::glue,
+    c(hidden$dots, list(.envir = .envir, .transformer = tf, .comment = ""))
+  )
+  out <- post_process_plurals(raw, values)
+  restore_plural_quotes(out, hidden$sq, hidden$dq)
 }
