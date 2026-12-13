@@ -589,8 +589,8 @@ builtin_theme()$h1
     #> $fmt                                                                            
     #> function (x)                                                                    
     #> cli::rule(x, line_col = "cyan")                                                 
-    #> <bytecode: 0x6114bf7efe90>                                                      
-    #> <environment: 0x6114bf5b87a0>                                                   
+    #> <bytecode: 0x566f76bd00e8>                                                      
+    #> <environment: 0x566f76998608>                                                   
     #>                                                                                 
 
 See also [`?cli::themes`](https://cli.r-lib.org/dev/reference/themes.md)
@@ -725,8 +725,8 @@ invisible(rs$close())
 ```
 
 
-    #> This is sub-process 16441 from callr                                            
-    #> [1] 16441                                                                       
+    #> This is sub-process 16959 from callr                                            
+    #> [1] 16959                                                                       
 
 ## Utility functions
 

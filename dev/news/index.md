@@ -2,6 +2,11 @@
 
 ## cli (development version)
 
+- The `rstudio` progress handler now works in RStudio, which reports
+  `.Platform$GUI` as `"RStudio"`
+  ([@M-Colley](https://github.com/M-Colley),
+  [\#650](https://github.com/r-lib/cli/issues/650)).
+
 - The Shiny progress handler is now only used when there is an active
   Shiny session, so progress bars don’t error in the `global.R` file or
   the `onStart` hook of a Shiny app

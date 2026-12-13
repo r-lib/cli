@@ -33,10 +33,10 @@ ben_st
 #> # A tibble: 4 × 6
 #>   expression                  min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr>             <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 __cli_update_due              0     10ns 77828856.        0B        0
-#> 2 fun()                  140.05ns  160.1ns  4265099.        0B        0
-#> 3 .Call(ccli_tick_reset) 110.01ns    130ns  7598408.        0B        0
-#> 4 interactive()            8.96ns   10.1ns 69138456.        0B        0
+#> 1 __cli_update_due              0     10ns    1.72e8        0B        0
+#> 2 fun()                      80ns    100ns    6.55e6        0B        0
+#> 3 .Call(ccli_tick_reset)   70.1ns     90ns    1.09e7        0B        0
+#> 4 interactive()              10ns   10.1ns    9.43e7        0B        0
 ```
 
 ``` r
@@ -47,8 +47,8 @@ ben_st2 <- bench::mark(
 ben_st2
 #> # A tibble: 1 × 6
 #>   expression                    min median `itr/sec` mem_alloc `gc/sec`
-#>   <bch:expr>                 <bch:> <bch:>     <dbl> <bch:byt>    <dbl>
-#> 1 if (`__cli_update_due`) f… 39.9ns 50.1ns 18128662.        0B        0
+#>   <bch:expr>                  <bch> <bch:>     <dbl> <bch:byt>    <dbl>
+#> 1 if (`__cli_update_due`) fo…  10ns 20.1ns 42586031.        0B        0
 ```
 
 ### `cli_progress_along()`
@@ -61,8 +61,8 @@ bench::mark(seq[[1]], ta[[1]])
 #> # A tibble: 2 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 seq[[1]]      130ns    150ns  6223294.        0B        0
-#> 2 ta[[1]]       140ns    160ns  5704985.        0B        0
+#> 1 seq[[1]]     60.1ns   80.1ns 10680386.        0B        0
+#> 2 ta[[1]]        80ns   90.1ns  9322090.        0B        0
 ```
 
 #### `for` loop
@@ -104,10 +104,10 @@ ben_taf
 #> # A tibble: 2 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0()         26.5ms   26.6ms      37.6    21.6KB     282.
-#> 2 fp()         28.5ms   28.5ms      35.1    82.5KB     526.
+#> 1 f0()         18.5ms   18.5ms      53.9    21.6KB     539.
+#> 2 fp()         20.7ms   20.7ms      48.3    82.5KB     459.
 (ben_taf$median[2] - ben_taf$median[1]) / 1e5
-#> [1] 19.3ns
+#> [1] 21.5ns
 ```
 
 ``` r
@@ -119,10 +119,10 @@ ben_taf2
 #> # A tibble: 2 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0(1e+06)     293ms    294ms      3.40        0B     30.6
-#> 2 fp(1e+06)     308ms    310ms      3.23     1.9KB     29.1
+#> 1 f0(1e+06)     216ms    223ms      4.53        0B     40.7
+#> 2 fp(1e+06)     208ms    266ms      3.76     1.9KB     22.6
 (ben_taf2$median[2] - ben_taf2$median[1]) / 1e6
-#> [1] 15.8ns
+#> [1] 42.9ns
 ```
 
 ``` r
@@ -134,10 +134,10 @@ ben_taf3
 #> # A tibble: 2 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0(1e+07)     2.88s    2.88s     0.347        0B     16.3
-#> 2 fp(1e+07)     2.91s    2.91s     0.344     1.9KB     16.2
+#> 1 f0(1e+07)     2.11s    2.11s     0.473        0B     22.2
+#> 2 fp(1e+07)     2.14s    2.14s     0.468     1.9KB     21.5
 (ben_taf3$median[2] - ben_taf3$median[1]) / 1e7
-#> [1] 2.42ns
+#> [1] 2.37ns
 ```
 
 ``` r
@@ -149,10 +149,10 @@ ben_taf4
 #> # A tibble: 2 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0(1e+08)     28.3s    28.3s    0.0353        0B     18.4
-#> 2 fp(1e+08)     29.5s    29.5s    0.0339     1.9KB     17.4
+#> 1 f0(1e+08)       20s      20s    0.0500        0B     26.0
+#> 2 fp(1e+08)     20.6s    20.6s    0.0486     1.9KB     24.8
 (ben_taf4$median[2] - ben_taf4$median[1]) / 1e8
-#> [1] 12.3ns
+#> [1] 5.69ns
 ```
 
 #### Mapping with `lapply()`
@@ -207,11 +207,11 @@ ben_tam
 #> # A tibble: 3 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0()         95.8ms    108ms      8.92     781KB    19.6 
-#> 2 f01()       108.7ms    119ms      5.63     781KB     9.39
-#> 3 fp()        115.6ms    134ms      7.63     783KB     7.63
+#> 1 f0()         67.3ms   89.4ms      8.94     781KB     20.9
+#> 2 f01()        70.4ms   76.6ms     12.5      781KB     16.0
+#> 3 fp()         76.6ms   90.3ms      9.55     783KB     11.5
 (ben_tam$median[3] - ben_tam$median[1]) / 1e5
-#> [1] 255ns
+#> [1] 9.14ns
 ```
 
 ``` r
@@ -223,13 +223,13 @@ ben_tam2
 #> # A tibble: 3 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0(1e+06)     1.15s    1.15s     0.869    7.63MB     6.08
-#> 2 f01(1e+06)    1.86s    1.86s     0.537    7.63MB     2.15
-#> 3 fp(1e+06)     1.49s    1.49s     0.671    7.63MB     3.36
+#> 1 f0(1e+06)  676.76ms 676.76ms     1.48     7.63MB    10.3 
+#> 2 f01(1e+06)    1.33s    1.33s     0.754    7.63MB     6.03
+#> 3 fp(1e+06)     2.19s    2.19s     0.456    7.63MB     2.28
 (ben_tam2$median[3] - ben_tam2$median[1]) / 1e6
-#> [1] 339ns
+#> [1] 1.52µs
 (ben_tam2$median[3] - ben_tam2$median[2]) / 1e6
-#> [1] 1ns
+#> [1] 868ns
 ```
 
 #### Mapping with purrr
@@ -282,13 +282,13 @@ ben_pur
 #> # A tibble: 3 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0()         81.8ms   83.3ms     12.0     1.44MB     6.01
-#> 2 f01()        97.8ms   98.9ms      9.98   781.3KB     6.65
-#> 3 fp()        101.4ms  103.3ms      9.70  783.26KB     6.47
+#> 1 f0()         48.6ms   50.3ms      19.6    1.44MB     8.39
+#> 2 f01()        58.1ms   60.9ms      15.9   781.3KB     6.36
+#> 3 fp()         59.5ms   61.4ms      15.6  783.26KB     6.22
 (ben_pur$median[3] - ben_pur$median[1]) / 1e5
-#> [1] 200ns
+#> [1] 111ns
 (ben_pur$median[3] - ben_pur$median[2]) / 1e5
-#> [1] 43.2ns
+#> [1] 5.28ns
 ```
 
 ``` r
@@ -300,13 +300,13 @@ ben_pur2
 #> # A tibble: 3 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0(1e+06)  948.49ms 948.49ms     1.05     7.63MB     3.16
-#> 2 f01(1e+06)    1.19s    1.19s     0.841    7.63MB     2.52
-#> 3 fp(1e+06)     1.58s    1.58s     0.632    7.63MB     2.53
+#> 1 f0(1e+06)  690.07ms 690.07ms     1.45     7.63MB     4.35
+#> 2 f01(1e+06) 862.88ms 862.88ms     1.16     7.63MB     4.64
+#> 3 fp(1e+06)     1.16s    1.16s     0.863    7.63MB     2.59
 (ben_pur2$median[3] - ben_pur2$median[1]) / 1e6
-#> [1] 634ns
+#> [1] 468ns
 (ben_pur2$median[3] - ben_pur2$median[2]) / 1e6
-#> [1] 393ns
+#> [1] 295ns
 ```
 
 ### `ticking()`
@@ -346,10 +346,10 @@ ben_tk
 #> # A tibble: 2 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0()        30.31ms  34.04ms    27.7      39.3KB     1.98
-#> 2 fp()          4.62s    4.62s     0.216   100.8KB     3.03
+#> 1 f0()        20.84ms  31.41ms    29.2      39.3KB     3.90
+#> 2 fp()          2.88s    2.88s     0.347   100.8KB     3.82
 (ben_tk$median[2] - ben_tk$median[1]) / 1e5
-#> [1] 45.9µs
+#> [1] 28.5µs
 ```
 
 ### Traditional API
@@ -400,13 +400,13 @@ ben_api
 #> # A tibble: 3 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0()        26.66ms  44.87ms    22.0      18.7KB     2.00
-#> 2 ff()        38.07ms  56.11ms    16.9      27.6KB     3.75
-#> 3 fp()          3.87s    3.87s     0.259    25.1KB     1.55
+#> 1 f0()        26.02ms  46.51ms    22.5      18.7KB     3.75
+#> 2 ff()        24.99ms  49.86ms    20.3      27.6KB     1.85
+#> 3 fp()          2.68s    2.68s     0.374    25.1KB     2.24
 (ben_api$median[3] - ben_api$median[1]) / 1e5
-#> [1] 38.2µs
+#> [1] 26.3µs
 (ben_api$median[2] - ben_api$median[1]) / 1e5
-#> [1] 112ns
+#> [1] 33.5ns
 ```
 
 ``` r
@@ -418,13 +418,13 @@ ben_api2
 #> # A tibble: 3 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 f0(1e+06)   270.3ms  298.5ms    3.35          0B     3.35
-#> 2 ff(1e+06)   368.7ms  369.7ms    2.70      1.91KB     2.70
-#> 3 fp(1e+06)     23.4s    23.4s    0.0427    1.91KB     2.44
+#> 1 f0(1e+06)   205.2ms  207.3ms    4.74          0B     6.32
+#> 2 ff(1e+06)   250.9ms  251.7ms    3.97      1.91KB     3.97
+#> 3 fp(1e+06)     13.3s    13.3s    0.0752    1.91KB     4.51
 (ben_api2$median[3] - ben_api2$median[1]) / 1e6
-#> [1] 23.1µs
+#> [1] 13.1µs
 (ben_api2$median[2] - ben_api2$median[1]) / 1e6
-#> [1] 71.2ns
+#> [1] 44.3ns
 ```
 
 ## C benchmarks
@@ -506,10 +506,10 @@ ben_c
 #> # A tibble: 4 × 6
 #>   expression             min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr>        <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 test_baseline()    77.83ms  78.16ms    12.5      2.08KB        0
-#> 2 test_modulo()        1.27s    1.27s     0.786    2.24KB        0
-#> 3 test_cli()           1.25s    1.25s     0.802   24.11KB        0
-#> 4 test_cli_unroll()  78.64ms  79.09ms    12.4      3.58KB        0
+#> 1 test_baseline()      127ms    128ms      7.79    2.08KB        0
+#> 2 test_modulo()        741ms    741ms      1.35    2.24KB        0
+#> 3 test_cli()           491ms    494ms      2.02   24.11KB        0
+#> 4 test_cli_unroll()    126ms    127ms      7.87    3.58KB        0
 (ben_c$median[3] - ben_c$median[1]) / 2000000000
 #> [1] 1ns
 ```
@@ -527,77 +527,160 @@ Let’s measure how long a single update takes.
 
 cli_progress_bar(total = 100000)
 bench::mark(cli_progress_update(force = TRUE), max_iterations = 10000)
-#> ■                                  0% | ETA:  5m
-#> ■                                  0% | ETA:  2h
+#> ■                                  0% | ETA:  3m
 #> ■                                  0% | ETA:  1h
-#> ■                                  0% | ETA:  1h
-#> ■                                  0% | ETA:  1h
-#> ■                                  0% | ETA: 48m
-#> ■                                  0% | ETA: 43m
-#> ■                                  0% | ETA: 39m
-#> ■                                  0% | ETA: 36m
-#> ■                                  0% | ETA: 34m
-#> ■                                  0% | ETA: 32m
-#> ■                                  0% | ETA: 30m
-#> ■                                  0% | ETA: 29m
+#> ■                                  0% | ETA: 42m
+#> ■                                  0% | ETA: 33m
 #> ■                                  0% | ETA: 27m
-#> ■                                  0% | ETA: 26m
-#> ■                                  0% | ETA: 25m
-#> ■                                  0% | ETA: 25m
 #> ■                                  0% | ETA: 24m
-#> ■                                  0% | ETA: 23m
-#> ■                                  0% | ETA: 23m
-#> ■                                  0% | ETA: 22m
-#> ■                                  0% | ETA: 22m
 #> ■                                  0% | ETA: 21m
-#> ■                                  0% | ETA: 21m
-#> ■                                  0% | ETA: 21m
-#> ■                                  0% | ETA: 21m
-#> ■                                  0% | ETA: 21m
-#> ■                                  0% | ETA: 20m
-#> ■                                  0% | ETA: 20m
-#> ■                                  0% | ETA: 20m
-#> ■                                  0% | ETA: 20m
-#> ■                                  0% | ETA: 19m
-#> ■                                  0% | ETA: 19m
-#> ■                                  0% | ETA: 19m
-#> ■                                  0% | ETA: 19m
 #> ■                                  0% | ETA: 19m
 #> ■                                  0% | ETA: 18m
-#> ■                                  0% | ETA: 18m
-#> ■                                  0% | ETA: 18m
-#> ■                                  0% | ETA: 18m
-#> ■                                  0% | ETA: 18m
-#> ■                                  0% | ETA: 18m
-#> ■                                  0% | ETA: 18m
-#> ■                                  0% | ETA: 18m
-#> ■                                  0% | ETA: 18m
-#> ■                                  0% | ETA: 17m
-#> ■                                  0% | ETA: 17m
-#> ■                                  0% | ETA: 17m
-#> ■                                  0% | ETA: 17m
-#> ■                                  0% | ETA: 17m
-#> ■                                  0% | ETA: 17m
-#> ■                                  0% | ETA: 17m
-#> ■                                  0% | ETA: 17m
-#> ■                                  0% | ETA: 17m
-#> ■                                  0% | ETA: 17m
 #> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
-#> ■                                  0% | ETA: 16m
+#> ■                                  0% | ETA: 15m
+#> ■                                  0% | ETA: 15m
+#> ■                                  0% | ETA: 14m
+#> ■                                  0% | ETA: 13m
+#> ■                                  0% | ETA: 13m
+#> ■                                  0% | ETA: 12m
+#> ■                                  0% | ETA: 12m
+#> ■                                  0% | ETA: 12m
+#> ■                                  0% | ETA: 11m
+#> ■                                  0% | ETA: 11m
+#> ■                                  0% | ETA: 11m
+#> ■                                  0% | ETA: 10m
+#> ■                                  0% | ETA: 10m
+#> ■                                  0% | ETA: 10m
+#> ■                                  0% | ETA: 10m
+#> ■                                  0% | ETA: 10m
+#> ■                                  0% | ETA: 10m
+#> ■                                  0% | ETA: 10m
+#> ■                                  0% | ETA: 10m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  9m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  8m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  7m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
+#> ■                                  0% | ETA:  6m
 #> # A tibble: 1 × 6
 #>   expression                    min median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr>                 <bch:> <bch:>     <dbl> <bch:byt>    <dbl>
-#> 1 cli_progress_update(force… 6.85ms 7.14ms      134.    1.44MB     2.06
+#> 1 cli_progress_update(force… 3.17ms 3.27ms      302.    1.44MB     4.11
 cli_progress_done()
 ```
 
@@ -607,70 +690,127 @@ cli_progress_done()
 
 cli_progress_bar(total = NA)
 bench::mark(cli_progress_update(force = TRUE), max_iterations = 10000)
-#> ⠙ 1 done (420/s) | 3ms
-#> ⠹ 2 done (61/s) | 33ms
-#> ⠸ 3 done (72/s) | 43ms
-#> ⠼ 4 done (80/s) | 51ms
-#> ⠴ 5 done (86/s) | 59ms
-#> ⠦ 6 done (90/s) | 67ms
-#> ⠧ 7 done (94/s) | 75ms
-#> ⠇ 8 done (96/s) | 84ms
-#> ⠏ 9 done (98/s) | 92ms
-#> ⠋ 10 done (100/s) | 101ms
-#> ⠙ 11 done (101/s) | 109ms
-#> ⠹ 12 done (102/s) | 118ms
-#> ⠸ 13 done (104/s) | 126ms
-#> ⠼ 14 done (105/s) | 134ms
-#> ⠴ 15 done (106/s) | 143ms
-#> ⠦ 16 done (107/s) | 151ms
-#> ⠧ 17 done (107/s) | 159ms
-#> ⠇ 18 done (108/s) | 167ms
-#> ⠏ 19 done (109/s) | 175ms
-#> ⠋ 20 done (110/s) | 183ms
-#> ⠙ 21 done (107/s) | 196ms
-#> ⠹ 22 done (107/s) | 205ms
-#> ⠸ 23 done (108/s) | 214ms
-#> ⠼ 24 done (108/s) | 223ms
-#> ⠴ 25 done (108/s) | 233ms
-#> ⠦ 26 done (108/s) | 242ms
-#> ⠧ 27 done (108/s) | 250ms
-#> ⠇ 28 done (108/s) | 259ms
-#> ⠏ 29 done (109/s) | 267ms
-#> ⠋ 30 done (109/s) | 275ms
-#> ⠙ 31 done (110/s) | 283ms
-#> ⠹ 32 done (110/s) | 291ms
-#> ⠸ 33 done (110/s) | 300ms
-#> ⠼ 34 done (111/s) | 308ms
-#> ⠴ 35 done (111/s) | 316ms
-#> ⠦ 36 done (111/s) | 325ms
-#> ⠧ 37 done (111/s) | 333ms
-#> ⠇ 38 done (111/s) | 342ms
-#> ⠏ 39 done (112/s) | 350ms
-#> ⠋ 40 done (112/s) | 359ms
-#> ⠙ 41 done (112/s) | 367ms
-#> ⠹ 42 done (112/s) | 375ms
-#> ⠸ 43 done (112/s) | 384ms
-#> ⠼ 44 done (113/s) | 392ms
-#> ⠴ 45 done (113/s) | 400ms
-#> ⠦ 46 done (113/s) | 409ms
-#> ⠧ 47 done (113/s) | 417ms
-#> ⠇ 48 done (113/s) | 425ms
-#> ⠏ 49 done (113/s) | 434ms
-#> ⠋ 50 done (113/s) | 442ms
-#> ⠙ 51 done (113/s) | 451ms
-#> ⠹ 52 done (113/s) | 459ms
-#> ⠸ 53 done (114/s) | 467ms
-#> ⠼ 54 done (114/s) | 476ms
-#> ⠴ 55 done (114/s) | 484ms
-#> ⠦ 56 done (114/s) | 493ms
-#> ⠧ 57 done (114/s) | 501ms
-#> ⠇ 58 done (114/s) | 509ms
-#> ⠏ 59 done (114/s) | 517ms
-#> ⠋ 60 done (114/s) | 526ms
-#> ⠙ 61 done (114/s) | 534ms
+#> ⠙ 1 done (810/s) | 2ms
+#> ⠹ 2 done (124/s) | 17ms
+#> ⠸ 3 done (148/s) | 21ms
+#> ⠼ 4 done (165/s) | 25ms
+#> ⠴ 5 done (178/s) | 29ms
+#> ⠦ 6 done (187/s) | 33ms
+#> ⠧ 7 done (181/s) | 39ms
+#> ⠇ 8 done (187/s) | 43ms
+#> ⠏ 9 done (193/s) | 47ms
+#> ⠋ 10 done (197/s) | 51ms
+#> ⠙ 11 done (201/s) | 55ms
+#> ⠹ 12 done (205/s) | 59ms
+#> ⠸ 13 done (208/s) | 63ms
+#> ⠼ 14 done (211/s) | 67ms
+#> ⠴ 15 done (214/s) | 71ms
+#> ⠦ 16 done (216/s) | 75ms
+#> ⠧ 17 done (218/s) | 78ms
+#> ⠇ 18 done (220/s) | 82ms
+#> ⠏ 19 done (222/s) | 86ms
+#> ⠋ 20 done (223/s) | 90ms
+#> ⠙ 21 done (225/s) | 94ms
+#> ⠹ 22 done (226/s) | 98ms
+#> ⠸ 23 done (227/s) | 102ms
+#> ⠼ 24 done (228/s) | 106ms
+#> ⠴ 25 done (229/s) | 110ms
+#> ⠦ 26 done (230/s) | 114ms
+#> ⠧ 27 done (231/s) | 118ms
+#> ⠇ 28 done (232/s) | 121ms
+#> ⠏ 29 done (232/s) | 126ms
+#> ⠋ 30 done (232/s) | 130ms
+#> ⠙ 31 done (233/s) | 134ms
+#> ⠹ 32 done (233/s) | 138ms
+#> ⠸ 33 done (233/s) | 142ms
+#> ⠼ 34 done (233/s) | 146ms
+#> ⠴ 35 done (233/s) | 150ms
+#> ⠦ 36 done (234/s) | 155ms
+#> ⠧ 37 done (234/s) | 159ms
+#> ⠇ 38 done (234/s) | 163ms
+#> ⠏ 39 done (234/s) | 167ms
+#> ⠋ 40 done (234/s) | 171ms
+#> ⠙ 41 done (235/s) | 175ms
+#> ⠹ 42 done (235/s) | 179ms
+#> ⠸ 43 done (235/s) | 183ms
+#> ⠼ 44 done (235/s) | 187ms
+#> ⠴ 45 done (236/s) | 192ms
+#> ⠦ 46 done (236/s) | 196ms
+#> ⠧ 47 done (236/s) | 200ms
+#> ⠇ 48 done (236/s) | 204ms
+#> ⠏ 49 done (237/s) | 208ms
+#> ⠋ 50 done (237/s) | 212ms
+#> ⠙ 51 done (237/s) | 216ms
+#> ⠹ 52 done (237/s) | 220ms
+#> ⠸ 53 done (238/s) | 224ms
+#> ⠼ 54 done (238/s) | 228ms
+#> ⠴ 55 done (238/s) | 232ms
+#> ⠦ 56 done (238/s) | 236ms
+#> ⠧ 57 done (238/s) | 240ms
+#> ⠇ 58 done (237/s) | 245ms
+#> ⠏ 59 done (237/s) | 249ms
+#> ⠋ 60 done (237/s) | 253ms
+#> ⠙ 61 done (238/s) | 257ms
+#> ⠹ 62 done (233/s) | 266ms
+#> ⠸ 63 done (231/s) | 273ms
+#> ⠼ 64 done (231/s) | 278ms
+#> ⠴ 65 done (226/s) | 288ms
+#> ⠦ 66 done (221/s) | 299ms
+#> ⠧ 67 done (218/s) | 308ms
+#> ⠇ 68 done (215/s) | 318ms
+#> ⠏ 69 done (212/s) | 326ms
+#> ⠋ 70 done (212/s) | 330ms
+#> ⠙ 71 done (213/s) | 334ms
+#> ⠹ 72 done (213/s) | 338ms
+#> ⠸ 73 done (214/s) | 342ms
+#> ⠼ 74 done (214/s) | 346ms
+#> ⠴ 75 done (215/s) | 350ms
+#> ⠦ 76 done (215/s) | 354ms
+#> ⠧ 77 done (216/s) | 358ms
+#> ⠇ 78 done (216/s) | 361ms
+#> ⠏ 79 done (217/s) | 365ms
+#> ⠋ 80 done (217/s) | 369ms
+#> ⠙ 81 done (218/s) | 373ms
+#> ⠹ 82 done (218/s) | 377ms
+#> ⠸ 83 done (218/s) | 381ms
+#> ⠼ 84 done (219/s) | 385ms
+#> ⠴ 85 done (219/s) | 389ms
+#> ⠦ 86 done (219/s) | 392ms
+#> ⠧ 87 done (220/s) | 396ms
+#> ⠇ 88 done (220/s) | 400ms
+#> ⠏ 89 done (221/s) | 404ms
+#> ⠋ 90 done (221/s) | 408ms
+#> ⠙ 91 done (221/s) | 412ms
+#> ⠹ 92 done (222/s) | 416ms
+#> ⠸ 93 done (222/s) | 419ms
+#> ⠼ 94 done (222/s) | 423ms
+#> ⠴ 95 done (223/s) | 427ms
+#> ⠦ 96 done (223/s) | 431ms
+#> ⠧ 97 done (223/s) | 435ms
+#> ⠇ 98 done (224/s) | 439ms
+#> ⠏ 99 done (224/s) | 442ms
+#> ⠋ 100 done (224/s) | 446ms
+#> ⠙ 101 done (225/s) | 450ms
+#> ⠹ 102 done (225/s) | 454ms
+#> ⠸ 103 done (225/s) | 458ms
+#> ⠼ 104 done (226/s) | 462ms
+#> ⠴ 105 done (226/s) | 466ms
+#> ⠦ 106 done (226/s) | 469ms
+#> ⠧ 107 done (226/s) | 473ms
+#> ⠇ 108 done (227/s) | 477ms
+#> ⠏ 109 done (227/s) | 481ms
+#> ⠋ 110 done (227/s) | 485ms
+#> ⠙ 111 done (227/s) | 489ms
+#> ⠹ 112 done (228/s) | 492ms
+#> ⠸ 113 done (228/s) | 496ms
+#> ⠼ 114 done (228/s) | 500ms
+#> ⠴ 115 done (229/s) | 504ms
+#> ⠦ 116 done (229/s) | 508ms
+#> ⠧ 117 done (229/s) | 512ms
+#> ⠇ 118 done (229/s) | 515ms
 #> # A tibble: 1 × 6
 #>   expression                    min median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr>                 <bch:> <bch:>     <dbl> <bch:byt>    <dbl>
-#> 1 cli_progress_update(force… 7.98ms 8.32ms      119.     265KB     2.02
+#> 1 cli_progress_update(force… 3.77ms 3.91ms      237.     266KB     4.12
 cli_progress_done()
 ```
