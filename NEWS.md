@@ -1,5 +1,9 @@
 # cli (development version)
 
+* `{.var}`, `{.arg}` and other styles that wrap their text in backticks now
+  do so when their only content is a `{.help}`, `{.run}`, `{.href}`,
+  `{.topic}` or `{.vignette}` hyperlink (@M-Colley, #541).
+
 * The Shiny progress handler is now only used when there is an active
   Shiny session, so progress bars don't error in the `global.R` file or the
   `onStart` hook of a Shiny app (#857).

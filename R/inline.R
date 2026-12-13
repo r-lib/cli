@@ -164,6 +164,23 @@ inline_transformer <- function(code, envir) {
       out <- inline_generic(app, out, style)
     }
 
+    # A link-only span, e.g. `{.var {.help fn}}`, does not get the transform
+    # of the outer span, so we apply it here. This is only done for the
+    # backtick transform, other transforms, e.g. the one of `.val`, would
+    # escape the link. Without hyperlink support the link span already
+    # returns the backticks.
+
+    if (
+      braceexp &&
+        is_link_only_span(text, envir$marker) &&
+        grepl("\033]8;", out, fixed = TRUE)
+    ) {
+      style <- app$get_current_style()
+      if (identical(style$transform, tick_formatter)) {
+        out <- inline_generic(app, out, style)
+      }
+    }
+
     out
   } else {
     # plain substitution
@@ -243,6 +260,18 @@ inline_transformer <- function(code, envir) {
       style = style
     )
   }
+}
+
+# A span whose only content is a hyperlink span, e.g. `{.var {.help fn}}`.
+
+is_link_only_span <- function(text, marker) {
+  link_classes <- c("help", "href", "run", "topic", "vignette")
+  prefix <- paste0("<", marker, ".")
+  if (!startsWith(text, prefix)) {
+    return(FALSE)
+  }
+  cls <- sub("[[:space:]].*$", "", substring(text, nchar(prefix) + 1L))
+  cls %in% link_classes
 }
 
 # Resolve the style that a `<span class="{class}">` would get, as a
