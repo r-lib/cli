@@ -1,5 +1,9 @@
 # cli (development version)
 
+* Inline expressions that evaluate to a function or an environment now
+  fail with a cli error that names the expression and suggests escaping
+  literal braces with `{{` and `}}` (@M-Colley, #687).
+
 * The Shiny progress handler is now only used when there is an active
   Shiny session, so progress bars don't error in the `global.R` file or the
   `onStart` hook of a Shiny app (#857).

@@ -85,3 +85,18 @@
     Message
       This is ::yep.
 
+# inline expression that is not character-like errors (#687)
+
+    ! The cli expression {cli} must evaluate to a character-like value, not function.
+    i Escape literal braces with {{ and }}.
+
+---
+
+    ! The cli expression {mean} must evaluate to a character-like value, not function.
+    i Escape literal braces with {{ and }}.
+
+---
+
+    ! The cli expression {globalenv()} must evaluate to a character-like value, not environment.
+    i Escape literal braces with {{ and }}.
+
