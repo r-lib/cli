@@ -381,7 +381,12 @@ make_cmd_transformer <- function(values, .call = NULL, .eval = TRUE) {
         values$exprs <- c(values$exprs, expr)
         res <- 1L
       }
-      if (typeof(res) %in% c("closure", "builtin", "special", "environment")) {
+      # Objects can have an `as.character()` method, so only plain
+      # functions and environments are rejected
+      if (
+        !is.object(res) &&
+          typeof(res) %in% c("closure", "builtin", "special", "environment")
+      ) {
         throw(cli_error(
           call. = caller,
           .class = c("cli_glue_error", "cli_error"),

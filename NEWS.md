@@ -1,6 +1,6 @@
 # cli (development version)
 
-* Inline expressions that evaluate to a function or an environment now
+* Inline expressions that evaluate to a plain function or environment now
   fail with a cli error that names the expression and suggests escaping
   literal braces with `{{` and `}}` (@M-Colley, #687).
 
