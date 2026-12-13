@@ -420,8 +420,7 @@ builtin_handler_shiny <- list(
   able = function(bar, .envir) {
     # isRunning() is already TRUE in global.R and onStart, before a
     # session exists, and shiny::Progress needs a session (#857)
-    "shiny" %in%
-      loadedNamespaces() &&
+    "shiny" %in% loadedNamespaces() &&
       asNamespace("shiny")$isRunning() &&
       !is.null(asNamespace("shiny")$getDefaultReactiveDomain())
   },

@@ -1,8 +1,7 @@
 # cli (development version)
 
-* The `rstudio` progress handler is now available in RStudio. It compared
-  `.Platform$GUI` with "Rstudio", but RStudio reports "RStudio"
-  (@M-Colley, #650).
+* The `rstudio` progress handler now works in RStudio, which reports
+  `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
 * The Shiny progress handler is now only used when there is an active
   Shiny session, so progress bars don't error in the `global.R` file or the
