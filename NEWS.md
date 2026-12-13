@@ -73,6 +73,10 @@
   error when the progress bar is drawn with a value below zero or above
   the total (#580, @taekop).
 
+* `pluralize()` and the inline markup now support quote characters inside
+  pluralization directives, e.g. the apostrophe in `l{?'/es }objet`,
+  instead of failing with an "Unterminated quote" error (#761).
+
 # cli 3.6.6
 
 * New `{.num}` and `{.bytes}` inline styles to format numbers

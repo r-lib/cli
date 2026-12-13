@@ -184,3 +184,29 @@ test_that("issue 773", {
     print(pluralize("{-1L * .Machine$integer.max - 1} value{?s}"))
   })
 })
+
+test_that("quotes in pluralization branches (#761)", {
+  nobjects <- 1
+  expect_equal(
+    as.character(pluralize("{nobjects} : l{?'/es }objet{?s}")),
+    "1 : l'objet"
+  )
+  expect_equal(
+    trimws(capture_cli_messages(
+      cli_text("{nobjects} : l{?'/es }objet{?s}")
+    )),
+    "1 : l'objet"
+  )
+
+  nobjects <- 2
+  expect_equal(
+    as.character(pluralize("{nobjects} : l{?'/es }objet{?s}")),
+    "2 : les objets"
+  )
+  expect_equal(
+    trimws(capture_cli_messages(
+      cli_text("{nobjects} : l{?'/es }objet{?s}")
+    )),
+    "2 : les objets"
+  )
+})
