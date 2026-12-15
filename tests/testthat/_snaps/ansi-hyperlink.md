@@ -67,3 +67,41 @@
       Error in `get_config_chr()`:
       ! is_string(opt) is not TRUE
 
+# {.var} and {.arg} quote a link-only span (#541)
+
+    Code
+      format_inline("{.var {.help cli::cli_text}}")
+    Output
+      [1] "`\033]8;;x-r-help:cli::cli_text\acli::cli_text\033]8;;\a`"
+    Code
+      format_inline("{.arg {.run cli::cli_text}}")
+    Output
+      [1] "`\033]8;;x-r-run:cli::cli_text\acli::cli_text\033]8;;\a`"
+    Code
+      format_inline("{.var {.href [a](https://x.org)}}")
+    Output
+      [1] "`\033]8;;https://x.org\aa\033]8;;\a`"
+    Code
+      format_inline("{.var {.topic cli::cli_text}}")
+    Output
+      [1] "`\033]8;;x-r-help:cli::cli_text\acli::cli_text\033]8;;\a`"
+    Code
+      format_inline("{.var {.help cli::cli_text}{}}")
+    Output
+      [1] "`\033]8;;x-r-help:cli::cli_text\acli::cli_text\033]8;;\a`"
+    Code
+      format_inline("{.var {.fun cli::cli_text}}")
+    Output
+      [1] "`\033]8;;x-r-help:cli::cli_text\acli::cli_text\033]8;;\a()`"
+
+---
+
+    Code
+      format_inline("{.var {.help cli::cli_text}}")
+    Output
+      [1] "`?cli::cli_text()`"
+    Code
+      format_inline("{.arg {.run cli::cli_text}}")
+    Output
+      [1] "`cli::cli_text`"
+

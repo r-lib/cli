@@ -1,5 +1,7 @@
 # cli (development version)
 
+* `{.var}`, `{.arg}` and other styles that wrap their text in backticks now do so when their only content is a `{.help}`, `{.run}`, `{.href}`, `{.topic}` or `{.vignette}` hyperlink (@M-Colley, #541).
+
 * The `rstudio` progress handler now works in RStudio, which reports
   `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 

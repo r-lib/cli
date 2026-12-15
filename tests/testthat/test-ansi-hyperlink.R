@@ -640,3 +640,28 @@ test_that("construct_file_link() works with custom format and input starting wit
     list(url = "positron://file/absolute/path:12:5")
   )
 })
+
+test_that("{.var} and {.arg} quote a link-only span (#541)", {
+  local_clean_cli_context()
+  local_cli_config(unicode = TRUE)
+  withr::local_options(
+    cli.hyperlink = TRUE,
+    cli.hyperlink_help = TRUE,
+    cli.hyperlink_run = TRUE,
+    cli.hyperlink_vignette = TRUE
+  )
+  expect_snapshot({
+    format_inline("{.var {.help cli::cli_text}}")
+    format_inline("{.arg {.run cli::cli_text}}")
+    format_inline("{.var {.href [a](https://x.org)}}")
+    format_inline("{.var {.topic cli::cli_text}}")
+    format_inline("{.var {.help cli::cli_text}{}}")
+    format_inline("{.var {.fun cli::cli_text}}")
+  })
+
+  withr::local_options(cli.hyperlink = FALSE)
+  expect_snapshot({
+    format_inline("{.var {.help cli::cli_text}}")
+    format_inline("{.arg {.run cli::cli_text}}")
+  })
+})
