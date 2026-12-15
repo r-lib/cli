@@ -78,3 +78,10 @@ test_that("S3 class is used for styling", {
     cli_text("This is {obj}.")
   }))
 })
+
+test_that("inline expression that is not character-like errors (#687)", {
+  y <- "{cli}"
+  expect_snapshot_error(format_inline(y))
+  expect_snapshot_error(format_inline("{.val {mean}}"))
+  expect_snapshot_error(format_inline("{globalenv()}"))
+})

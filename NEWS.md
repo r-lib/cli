@@ -1,5 +1,7 @@
 # cli (development version)
 
+* Inline expressions that evaluate to a plain function or environment now fail with a cli error that names the expression and suggests escaping literal braces with `{{` and `}}` (@M-Colley, #687).
+
 * The `rstudio` progress handler now works in RStudio, which reports
   `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 

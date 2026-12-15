@@ -381,6 +381,20 @@ make_cmd_transformer <- function(values, .call = NULL, .eval = TRUE) {
         values$exprs <- c(values$exprs, expr)
         res <- 1L
       }
+      # Objects can have an `as.character()` method, so only plain
+      # functions and environments are rejected
+      if (
+        !is.object(res) &&
+          typeof(res) %in% c("closure", "builtin", "special", "environment")
+      ) {
+        throw(cli_error(
+          call. = caller,
+          .class = c("cli_glue_error", "cli_error"),
+          "The cli expression {.code {{{abbrev(code, 20)}}}} must evaluate
+           to a character-like value, not {.cls {class(res)[1]}}.",
+          "i" = "Escape literal braces with {.code {'{{'}} and {.code {'}}'}}."
+        ))
+      }
 
       id <- paste0("v", length(values))
       values[[id]] <- res
