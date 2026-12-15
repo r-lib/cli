@@ -79,3 +79,16 @@ test_that("builtin_handlers", {
   expect_true(is.list(builtin_handlers()))
   expect_true(all(c("cli", "shiny", "rstudio") %in% names(builtin_handlers())))
 })
+
+test_that("rstudio handler is able() in RStudio", {
+  local_mocked_bindings(
+    isAvailable = function() TRUE,
+    .package = "rstudioapi"
+  )
+  for (gui in c("RStudio", "Rstudio")) {
+    local_mocked_bindings(platform_gui = function() gui)
+    expect_true(builtin_handler_rstudio$able())
+  }
+  local_mocked_bindings(platform_gui = function() "RTerm")
+  expect_false(builtin_handler_rstudio$able())
+})

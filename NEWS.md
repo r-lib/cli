@@ -1,8 +1,9 @@
 # cli (development version)
 
-* `{.var}`, `{.arg}` and other styles that wrap their text in backticks now
-  do so when their only content is a `{.help}`, `{.run}`, `{.href}`,
-  `{.topic}` or `{.vignette}` hyperlink (@M-Colley, #541).
+* `{.var}`, `{.arg}` and other styles that wrap their text in backticks now do so when their only content is a `{.help}`, `{.run}`, `{.href}`, `{.topic}` or `{.vignette}` hyperlink (@M-Colley, #541).
+
+* The `rstudio` progress handler now works in RStudio, which reports
+  `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
 * The Shiny progress handler is now only used when there is an active
   Shiny session, so progress bars don't error in the `global.R` file or the
