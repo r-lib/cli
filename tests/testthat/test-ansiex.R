@@ -357,6 +357,12 @@ test_that("ansi_strsplit edge cases", {
     ansi_strsplit(c("abaa", "ababza"), "b."),
     lapply(strsplit(c("abaa", "ababza"), "b."), ansi_string)
   )
+
+  # Missing values
+  expect_identical(
+    ansi_strsplit(c("a,b", NA), ","),
+    lapply(strsplit(c("a,b", NA), ","), ansi_string)
+  )
 })
 
 test_that("Weird length 'split'", {
@@ -386,6 +392,11 @@ test_that("ansi_align", {
   expect_equal(ansi_align(letters, 1), ansi_string(letters))
   expect_equal(ansi_align(letters, 0), ansi_string(letters))
   expect_equal(ansi_align(letters, -1), ansi_string(letters))
+  expect_equal(ansi_align(c("a", NA), 3), ansi_string(c("a  ", NA)))
+  expect_equal(
+    ansi_align(c("a", NA), 3, "center"),
+    ansi_string(c(" a ", NA))
+  )
 
   expect_equal(ansi_align(letters, 2), ansi_string(paste0(letters, " ")))
   expect_equal(
@@ -501,7 +512,9 @@ test_that("ansi_strwrap simple", {
     list("", ""),
     list("foo", "foo"),
     list(1, "1"),
-    list(c("foo", "bar"), c("foo", "bar"))
+    list(c("foo", "bar"), c("foo", "bar")),
+    list(NA_character_, NA_character_),
+    list(c("foo", NA), c("foo", NA))
   )
 
   for (case in cases) {

@@ -343,6 +343,11 @@ ansi_strsplit <- function(x, split, ...) {
     x <- as.character(x)
   }
   x <- enc2utf8(x)
+  if (anyNA(x)) {
+    res <- rep(list(ansi_string(NA_character_)), length(x))
+    res[!is.na(x)] <- ansi_strsplit(x[!is.na(x)], split, ...)
+    return(res)
+  }
   if (!length(split)) {
     split <- ""
   }
@@ -450,6 +455,7 @@ ansi_align <- function(
   } else {
     paste0(make_space(width - nc), text)
   }
+  res[is.na(text)] <- NA_character_
 
   ansi_string(res)
 }
@@ -588,6 +594,9 @@ ansi_strwrap <- function(
       wrp <- ansi_string(unlist(wrp))
     }
     return(wrp)
+  }
+  if (is.na(x)) {
+    return(ansi_string(x))
   }
 
   # Workaround for bad Unicode width
