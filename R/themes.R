@@ -444,6 +444,8 @@ create_formatter <- function(x) {
 
   if (is.null(x[["fmt"]])) {
     x[["fmt"]] <- new_fmt
+  } else if (inherits(x[["fmt"]], "cli_ansi_style")) {
+    x[["fmt"]] <- combine_ansi_styles(x[["fmt"]], new_fmt)
   } else {
     orig_fmt <- x[["fmt"]]
     x[["fmt"]] <- function(x) orig_fmt(new_fmt(x))

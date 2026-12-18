@@ -194,3 +194,44 @@ test_that("emacs_version", {
   withr::local_envvar(INSIDE_EMACS = "'23.2.3',foobar")
   expect_equal(emacs_version(), c(23, 2, 3))
 })
+
+test_that("number of colors is not detected for every element (#617)", {
+  withr::local_options(cli.num_colors = NULL, crayon.enabled = NULL)
+  withr::local_envvar(R_CLI_NUM_COLORS = NA, NO_COLOR = NA)
+  n <- 0L
+  local_mocked_bindings(no_sink = function() {
+    n <<- n + 1L
+    TRUE
+  })
+  count <- function(x) {
+    n <<- 0L
+    format_inline("{.val {x}}")
+    n
+  }
+  # The first call also builds the theme, so warm up first
+  count(1)
+  expect_equal(count(1:100), count(1:2))
+})
+
+test_that("styling a vector with mixed encodings still works (#617)", {
+  withr::local_options(cli.num_colors = 256L, cli.unicode = TRUE)
+  b <- "\u00f8"
+  Encoding(b) <- "bytes"
+  x <- cli_vec(
+    c(col_red("caf\u00e9"), "a", b),
+    list(color = "red", "vec-trunc" = 1L, "vec-trunc-style" = "head")
+  )
+  expect_equal(
+    ansi_strip(format_inline("{.file name {x}}")),
+    "'name caf\u00e9, \u2026'"
+  )
+
+  # Unmarked non-ASCII next to UTF-8 in the C locale
+  withr::local_locale(c(LC_CTYPE = "C"))
+  n <- rawToChar(as.raw(c(0xc3, 0xb8)))
+  x <- cli_vec(
+    c("caf\u00e9", "a", n),
+    list(color = "red", "vec-trunc" = 1L, "vec-trunc-style" = "head")
+  )
+  expect_no_error(suppressWarnings(format_inline("{x}")))
+})

@@ -1,5 +1,7 @@
 # cli (development version)
 
+* Inline markup is now much faster for long vectors, e.g. `{.val {x}}`, because cli applies theme colors and font styles to the whole vector at once, instead of once per element (@greglum, #617).
+
 * The `rstudio` progress handler now works in RStudio, which reports
   `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
