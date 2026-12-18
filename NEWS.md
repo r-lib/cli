@@ -1,5 +1,10 @@
 # cli (development version)
 
+* `ansi_align()`, `ansi_strsplit()` and `ansi_strwrap()` now keep missing
+  values as `NA`, like the other `ansi_*()` functions. Previously
+  `ansi_align()` returned `"NANA"` and the other two failed with an error
+  (@greglum).
+
 * The `rstudio` progress handler now works in RStudio, which reports
   `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
