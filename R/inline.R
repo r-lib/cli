@@ -29,7 +29,10 @@ inline_generic <- function(app, x, style) {
   }
   xx <- paste0(before, x, after)
   fmt <- style$fmt
-  if (!is.null(fmt) && is.function(fmt)) {
+  if (inherits(fmt, "cli_ansi_style") && same_encoding(xx)) {
+    # Vectorized, so much faster than calling it per element (#617)
+    xx <- fmt(xx)
+  } else if (!is.null(fmt) && is.function(fmt)) {
     if (length(formals(fmt)) == 1) {
       xx <- vcapply(xx, fmt)
     } else {
@@ -40,6 +43,13 @@ inline_generic <- function(app, x, style) {
   postfix <- call_if_fun(style$postfix)
 
   paste0(prefix, xx, postfix)
+}
+
+# gsub() converts a vector to a common encoding, which can fail or change
+# the other elements, so only style a whole vector if this is TRUE
+same_encoding <- function(x) {
+  enc <- unique(Encoding(x[grepl("[^\001-\177]", x, useBytes = TRUE)]))
+  length(enc) <= 1 && !identical(enc, "bytes")
 }
 
 inline_collapse <- function(x, style = list()) {
