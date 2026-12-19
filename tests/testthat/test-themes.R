@@ -29,6 +29,38 @@ test_that("default theme is valid", {
   )
 })
 
+test_that("field names are quoted without color", {
+  withr::local_options(cli.num_colors = 1)
+  fields <- c("Package", "Authors@R")
+  expect_equal(
+    as.character(format_inline("Setting {.field {fields}} fields")),
+    "Setting 'Package' and 'Authors@R' fields"
+  )
+  fields <- character()
+  expect_equal(as.character(format_inline("a{.field {fields}}b")), "ab")
+})
+
+test_that("fields respect class mappings and custom formatters", {
+  withr::local_options(cli.num_colors = 1)
+  field <- structure("Authors@R", class = "description_field")
+  id <- cli_div(
+    theme = list(
+      div = list(`class-map` = list(description_field = "special")),
+      span.special = list(transform = function(x) paste0("<", x, ">"))
+    )
+  )
+  expect_equal(as.character(format_inline("{.field {field}}")), "<Authors@R>")
+  cli_end(id)
+
+  id <- cli_div(
+    theme = list(
+      span.field = list(fmt = function(x) paste0("<", x, ">"))
+    )
+  )
+  expect_equal(as.character(format_inline("{.field Package}")), "<Package>")
+  cli_end(id)
+})
+
 test_that("explicit formatter is used, and combined", {
   id <- default_app()$add_theme(list(
     "span.emph" = list(

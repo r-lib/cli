@@ -12,7 +12,7 @@ inline_generic <- function(app, x, style) {
 
   before <- call_if_fun(style$before)
   after <- call_if_fun(style$after)
-  transform <- style$transform
+  transform <- style$transform %||% style$`fallback-transform`
   if (is.function(transform)) {
     if (length(formals(transform)) == 1) {
       x <- transform(x)

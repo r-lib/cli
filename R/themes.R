@@ -248,7 +248,12 @@ builtin_theme <- function(dark = getOption("cli.theme_dark", "auto")) {
       transform = function(x, ...) cli_format(x, ...),
       color = "blue"
     ),
-    span.field = list(color = "green"),
+    span.field = list(
+      color = "green",
+      "fallback-transform" = function(x) {
+        if (length(x) && num_ansi_colors() <= 1) paste0("'", x, "'") else x
+      }
+    ),
     span.cls = list(collapse = "/", color = "blue", before = "<", after = ">"),
     "span.progress-bar" = list(
       transform = theme_progress_bar,
@@ -400,7 +405,13 @@ format_code <- function(dark) {
 
 theme_create <- function(theme) {
   mtheme <- theme
-  mtheme[] <- lapply(mtheme, create_formatter)
+  mtheme[] <- lapply(mtheme, function(style) {
+    if (is.function(style[["fmt"]])) {
+      # An explicit formatter removes the default when matching styles merge.
+      style["fallback-transform"] <- list(NULL)
+    }
+    create_formatter(style)
+  })
   selectors <- names(theme)
   res <- data.frame(
     stringsAsFactors = FALSE,
@@ -457,7 +468,7 @@ merge_embedded_styles <- function(old, new) {
   # side margins are additive, class mappings are merged
   # rest is updated, counter is reset, prefix and postfix are merged
   old$before <- old$after <- old$fmt <- NULL
-  old$transform <- NULL
+  old$transform <- old$`fallback-transform` <- NULL
 
   # these will be applied on the container, so we don't need them inside
   old$color <- old$`background-color` <- NULL
