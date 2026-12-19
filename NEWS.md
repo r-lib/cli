@@ -1,6 +1,7 @@
 # cli (development version)
 
-* `utf8_nchar()` and `ansi_nchar()` count standard emoji presentation sequences such as `"\u26a0\ufe0f"` as two columns when measuring display width.
+* The `rstudio` progress handler now works in RStudio, which reports
+  `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
 * The Shiny progress handler is now only used when there is an active
   Shiny session, so progress bars don't error in the `global.R` file or the
@@ -38,6 +39,8 @@
 * `ansi_strwrap()` (used by `cli_alert_*(wrap = TRUE)` and friends) now
   correctly wraps strings that contain multi-codepoint graphemes,
   such as an emoji (#822).
+
+* `utf8_nchar()` and `ansi_nchar()` count standard emoji presentation sequences such as `"\u26a0\ufe0f"` as two columns when measuring display width.
 
 * Multiple concurrent progress bar and status bars are now rendered
   on separate lines on ANSI-capable terminals. Non-ANSI dynamic terminals
