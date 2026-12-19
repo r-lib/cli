@@ -1269,6 +1269,7 @@ SEXP clic_ansi_strip(SEXP sx, SEXP sgr, SEXP csi, SEXP link) {
 /* ---------------------------------------------------------------------- */
 
 struct nchar_data {
+  struct cli_buffer width_buffer;
   R_xlen_t done;
   int *resptr;
   int *result;
@@ -1319,20 +1320,12 @@ static int nchar_cb_text_width(const char *str,
                                const char *end,
                                void *vdata) {
   struct nchar_data *data = vdata;
-  char *end2 = (char*) end;
-  char oldend = *end2;
-  int len = 0, width;
-  struct grapheme_iterator iter;
-
-  *end2 = '\0';
-  clic_utf8_graphscan_make(&iter, (const uint8_t*) str, /* width = */ 1);
-  while (iter.nxt_prop != -1) {
-    clic_utf8_graphscan_next(&iter, NULL, &width);
-    len += width;
+  if (*end == '\0' && clic__buffer_size(&data->width_buffer) == 0) {
+    *data->resptr = clic_utf8_string_width(str);
+  } else {
+    // A style can change in the middle of a grapheme. Measure its text together.
+    clic__buffer_push_piece(&data->width_buffer, str, end);
   }
-  *data->resptr += len;
-
-  *end2 = oldend;
   return 0;
 }
 
@@ -1354,6 +1347,13 @@ static int nchar_cb_end(SEXP rstr,
                           const char *str,
                           void *vdata) {
   struct nchar_data *data = vdata;
+  if (clic__buffer_size(&data->width_buffer)) {
+    // The collected pieces have no terminator. Reserve its byte before writing.
+    clic__buffer_checklen(&data->width_buffer, 0);
+    *data->width_buffer.ptr = '\0';
+    *data->resptr = clic_utf8_string_width(clic__buffer_get(&data->width_buffer));
+    clic__buffer_reset(&data->width_buffer);
+  }
   data->done ++;
   return 0;
 }
@@ -1371,6 +1371,7 @@ static int nchar_cb_end(SEXP rstr,
 SEXP clic_ansi_nchar(SEXP sx, SEXP type) {
   int ctype = INTEGER(type)[0] - 1;
   struct nchar_data data;
+  clic__buffer_init(&data.width_buffer);
   data.done = 0;
   SEXP result = PROTECT(allocVector(INTSXP, XLENGTH(sx)));
   data.result = INTEGER(result);
@@ -1386,6 +1387,7 @@ SEXP clic_ansi_nchar(SEXP sx, SEXP type) {
     &data
   );
 
+  clic__buffer_free(&data.width_buffer);
   UNPROTECT(1);
   return result;
 }

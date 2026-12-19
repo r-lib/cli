@@ -40,6 +40,8 @@
   correctly wraps strings that contain multi-codepoint graphemes,
   such as an emoji (#822).
 
+* `utf8_nchar()` and `ansi_nchar()` count standard emoji presentation sequences such as `"\u26a0\ufe0f"` as two columns when measuring display width.
+
 * Multiple concurrent progress bar and status bars are now rendered
   on separate lines on ANSI-capable terminals. Non-ANSI dynamic terminals
   continue to show only the current bar (@simonpcouch, #819).
