@@ -126,7 +126,6 @@ cli_progress_along <- function(
     )
   }
   sax <- seq_along(x)
-  clienv$progress[[id]]$caller <- .envir
   .Call(clic_progress_along, sax, clienv$progress[[id]])
 }
 

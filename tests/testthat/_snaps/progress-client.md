@@ -116,3 +116,27 @@
     Output
       character(0)
 
+# cli_progress_get resolves the current bar and explicit IDs
+
+    Code
+      cli_progress_get(1L)
+    Condition
+      Error in `cli_progress_get()`:
+      ! `id` must be a progress bar ID (a single string).
+
+---
+
+    Code
+      cli_progress_get("missing")
+    Condition
+      Error in `cli_progress_get()`:
+      ! Cannot find progress bar `missing`
+
+---
+
+    Code
+      cli_progress_get()
+    Condition
+      Error in `cli_progress_get()`:
+      ! Cannot find current progress bar for `<environment: <addr>>`
+

@@ -19,7 +19,7 @@ progress_c_update <- function(pb, auto_done = TRUE) {
   opt <- options(cli__pb = pb)
   on.exit(options(opt), add = TRUE)
 
-  handlers <- cli_progress_select_handlers(pb, caller)
+  handlers <- pb$handlers %||% cli_progress_select_handlers(pb, caller)
   if (is.null(pb$added)) {
     pb$added <- TRUE
     for (h in handlers) {
@@ -44,19 +44,14 @@ progress_c_done <- function(pb, caller = NULL) {
   opt <- options(cli__pb = pb)
   on.exit(options(opt), add = TRUE)
 
-  handlers <- cli_progress_select_handlers()
+  handlers <- pb$handlers %||% cli_progress_select_handlers()
   for (h in handlers) {
     if ("complete" %in% names(h)) {
       h$complete(pb, .envir = caller, result = "done")
     }
   }
 
-  if (!is.null(pb$id)) {
-    clienv$progress[[pb$id]] <- NULL
-  }
-  if (!is.null(pb$envkey)) {
-    clienv$progress_ids[[pb$envkey]] <- NULL
-  }
+  progress_unregister(pb)
 
   pb$done <- TRUE
 
