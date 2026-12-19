@@ -1,10 +1,13 @@
 # cli (development version)
 
-* Field names in `{.field ...}` markup now use single quotes when color is unavailable (#674, @Boulea7).
+* The `rstudio` progress handler now works in RStudio, which reports
+  `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
 * The Shiny progress handler is now only used when there is an active
   Shiny session, so progress bars don't error in the `global.R` file or the
   `onStart` hook of a Shiny app (#857).
+
+* Field names in `{.field ...}` markup now use single quotes when color is unavailable (#674, @Boulea7).
 
 * Progress bars now use a compact, append-only display when running under
   an LLM coding agent: no bars or spinners, and at most one line every 10
