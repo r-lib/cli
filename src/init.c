@@ -56,6 +56,7 @@ static const R_CallMethodDef callMethods[]  = {
   { "clic_xxhash64_raw",   (DL_FUNC) clic_xxhash64_raw,   1 },
   { "clic_xxhash64_file",  (DL_FUNC) clic_xxhash64_file,  1 },
   { "clic_tty_size",       (DL_FUNC) clic_tty_size,       0 },
+  { "clic_hyperlink_mode_posix", (DL_FUNC) clic_hyperlink_mode_posix, 0 },
   { "clic_ansi_simplify",  (DL_FUNC) clic_ansi_simplify,  2 },
   { "clic_ansi_substr",    (DL_FUNC) clic_ansi_substr,    3 },
   { "clic_ansi_html",      (DL_FUNC) clic_ansi_html,      2 },

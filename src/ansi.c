@@ -109,9 +109,18 @@ static void clic__buffer_realloc(struct cli_buffer *buf, size_t size) {
 /* ---------------------------------------------------------------------- */
 
 static int clic__hyperlink_mode_posix(void) {
-  char *ev = getenv("R_CLI_HYPERLINK_MODE");
+  SEXP option = Rf_GetOption1(Rf_install("cli.hyperlink_mode"));
+  if (option != R_NilValue) {
+    return TYPEOF(option) == STRSXP && XLENGTH(option) == 1 &&
+      !strcmp(CHAR(STRING_ELT(option, 0)), "posix");
+  }
+  const char *ev = getenv("R_CLI_HYPERLINK_MODE");
   if (ev == NULL) return 0;
   return !strcmp("posix", ev);
+}
+
+SEXP clic_hyperlink_mode_posix(void) {
+  return Rf_ScalarLogical(clic__hyperlink_mode_posix());
 }
 
 #define CLI_COL_256 254
@@ -149,6 +158,7 @@ struct cli_ansi_state {
   struct cli_sgr_state new;
   char unknown;
   char off;
+  char posix_hyperlinks;
 };
 
 static void clic__readnum(char **ptr, unsigned int *num) {
@@ -362,7 +372,7 @@ static void clic__state_update_buffer(struct cli_buffer *buffer,
   }
 
   if (state->old.link_uri && state->new.link_uri != state->old.link_uri) {
-    if (clic__hyperlink_mode_posix()) {
+    if (state->posix_hyperlinks) {
       EMITS("\033]8;;\033\\");
     } else {
       EMITS("\033]8;;\007");
@@ -382,7 +392,7 @@ static void clic__state_update_buffer(struct cli_buffer *buffer,
     } else {
       EMITP(state->new.link_uri, state->new.link_end - 1);
     }
-    if (clic__hyperlink_mode_posix()) {
+    if (state->posix_hyperlinks) {
       EMITS("\033\\");
     } else {
       EMITS("\007");
@@ -658,6 +668,7 @@ static int simplify_cb_end(SEXP rstr,
 SEXP clic_ansi_simplify(SEXP sx, SEXP keep_csi) {
   struct simplify_data data;
   memset(&data.state, 0, sizeof(data.state));
+  data.state.posix_hyperlinks = clic__hyperlink_mode_posix();
   clic__buffer_init(&data.buffer);
   data.done = 0;
   data.result = PROTECT(allocVector(STRSXP, XLENGTH(sx)));
@@ -807,6 +818,7 @@ static int substr_cb_end(SEXP rstr,
 SEXP clic_ansi_substr(SEXP sx, SEXP start, SEXP stop) {
   struct substr_data data;
   memset(&data.state, 0, sizeof(data.state));
+  data.state.posix_hyperlinks = clic__hyperlink_mode_posix();
   clic__buffer_init(&data.buffer);
   data.done = 0;
   data.result = PROTECT(allocVector(STRSXP, XLENGTH(sx)));

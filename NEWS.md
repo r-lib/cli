@@ -22,6 +22,8 @@
 * `cli_progress_bar()` has a new argument `quiet`. If TRUE, then
   progress bar will be suppressed.
 
+* Setting `cli.hyperlink_mode` or `R_CLI_HYPERLINK_MODE` to `"posix"` now gives Windows file links a URI such as `file:///C:/work/report.R` (#676, @Boulea7).
+
 * Hyperlinks containing `fs_path` objects (or any object with a
   `class-map` entry that itself creates a hyperlink) now generate the
   correct ANSI escape sequences (#683).

@@ -22,10 +22,12 @@ Specifically, cli creates \href{https://gist.github.com/egmontkob/eb114294efbcd5
 Under the hood, \code{\link[=style_hyperlink]{style_hyperlink()}} is the helper that forms these links, but it is more common to request them indirectly via inline markup (documented in \code{help("links")}).
 \subsection{\code{R_CLI_HYPERLINK_MODE}}{
 
-Set to \code{posix} to force generating POSIX compatible ANSI hyperlinks.
-This is about the specific operating system command (OSC) and string terminator (ST) used in hyperlinks.
+Set \code{options(cli.hyperlink_mode = "posix")} or set the environment variable to \code{posix} to use the ANSI string terminator for hyperlinks.
+In this mode, the default URI format for absolute Windows drive paths uses forward slashes and includes a slash before the drive letter.
+For example, \verb{\{.file C:/work/report.R\}} links to \verb{file:///C:/work/report.R}.
+The option takes precedence over the environment variable.
 
-If not set, then RStudio compatible links are generated. This is a
+If neither is set, then RStudio compatible links are generated. This is a
 temporary crutch until RStudio handles POSIX hyperlinks correctly, and
 after that it will be removed.
 }
