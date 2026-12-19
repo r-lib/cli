@@ -1,6 +1,7 @@
 # cli (development version)
 
-* Setting `cli.hyperlink_mode` or `R_CLI_HYPERLINK_MODE` to `"posix"` now gives Windows file links a URI such as `file:///C:/work/report.R` (#676, @Boulea7).
+* The `rstudio` progress handler now works in RStudio, which reports
+  `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
 * The Shiny progress handler is now only used when there is an active
   Shiny session, so progress bars don't error in the `global.R` file or the
@@ -20,6 +21,8 @@
 
 * `cli_progress_bar()` has a new argument `quiet`. If TRUE, then
   progress bar will be suppressed.
+
+* Setting `cli.hyperlink_mode` or `R_CLI_HYPERLINK_MODE` to `"posix"` now gives Windows file links a URI such as `file:///C:/work/report.R` (#676, @Boulea7).
 
 * Hyperlinks containing `fs_path` objects (or any object with a
   `class-map` entry that itself creates a hyperlink) now generate the

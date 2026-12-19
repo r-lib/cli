@@ -331,10 +331,14 @@ builtin_handler_say <- list(
 
 # ------------------------------------------------------------------------
 
+platform_gui <- function() {
+  .Platform$GUI
+}
+
 builtin_handler_rstudio <- list(
   able = function(bar, .envir) {
     tryCatch(
-      .Platform$GUI == "Rstudio" && rstudioapi::isAvailable(),
+      tolower(platform_gui()) == "rstudio" && rstudioapi::isAvailable(),
       error = function(err) FALSE
     )
   },
