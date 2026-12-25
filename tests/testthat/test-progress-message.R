@@ -85,3 +85,27 @@ test_that("cli_progress_step error", {
   out <- fix_times(rawToChar(readBin(outfile, "raw", 1000)))
   expect_snapshot(win2unix(out))
 })
+
+test_that("cli_progress_step evaluates only the shown message, at the end", {
+  withr::local_options(
+    cli.dynamic = FALSE,
+    cli.ansi = FALSE,
+    cli.progress_handlers_only = "cli"
+  )
+  evals <- 0
+  count <- function() {
+    evals <<- evals + 1
+    evals
+  }
+  fun <- function() {
+    cli_progress_step(
+      "Step",
+      msg_done = "{later}, evaluated {count()}",
+      msg_failed = "{undefined}"
+    )
+    later <- "Done"
+  }
+  msgs <- capture_cli_messages(fun())
+  expect_match(msgs, "Done, evaluated 1", all = FALSE)
+  expect_equal(evals, 1)
+})

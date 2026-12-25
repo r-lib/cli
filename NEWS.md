@@ -1,5 +1,9 @@
 # cli (development version)
 
+* `cli_progress_step()` and `cli_progress_bar()` now evaluate the glue
+  expressions of `msg_done`, `msg_failed`, `format_done` and `format_failed`
+  only when the message is shown, not also when the step starts (#777).
+
 * The `rstudio` progress handler now works in RStudio, which reports
   `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
