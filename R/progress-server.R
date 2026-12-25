@@ -112,10 +112,12 @@ cli_progress_select_handlers <- function(bar, .envir) {
 
 builtin_handler_cli <- list(
   add = function(bar, .envir) {
+    # cli_status() evaluates its messages right away, and `complete` supplies
+    # the termination message, so leave them empty here.
     bar$cli_statusbar <- cli_status(
       bar$format,
-      msg_done = bar$format_done %||% bar$format,
-      msg_failed = bar$format_failed %||% bar$format,
+      msg_done = "",
+      msg_failed = "",
       .auto_close = FALSE,
       .envir = .envir,
     )
@@ -147,11 +149,15 @@ builtin_handler_cli <- list(
         if (result == "done" && !is.na(bar$total)) {
           bar$current <- bar$total
         }
+        # Only the message that is shown is evaluated.
+        result <- match.arg(result, c("done", "failed", "clear"))
         cli_status_clear(
           bar$cli_statusbar,
           result = result,
-          msg_done = bar$format_done %||% bar$format,
-          msg_failed = bar$format_failed %||% bar$format,
+          msg_done = if (result == "done") bar$format_done %||% bar$format,
+          msg_failed = if (result == "failed") {
+            bar$format_failed %||% bar$format
+          },
           .envir = .envir
         )
       }
