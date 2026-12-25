@@ -7,6 +7,8 @@
 #' * If the `cli.width` option is set to a positive integer, it is used.
 #' * If the `cli.width` option is set, but it is not a positive integer,
 #'   and error is thrown.
+#' * Otherwise, while knitr renders a document, the `width` option is used
+#'   (80L if unset), because the output is not shown in the terminal.
 #'
 #' Then we try to determine the size of the terminal or console window:
 #' * If we are not in RStudio, or we are in an RStudio terminal,
@@ -61,6 +63,11 @@ console_width <- function() {
       ))
     }
     return(cwopti)
+  }
+
+  # knitr output is not shown in the terminal, so ignore the terminal size
+  if (isTRUE(getOption("knitr.in.progress"))) {
+    return(getOption("width") %||% 80L)
   }
 
   # detect if in RStudio

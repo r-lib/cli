@@ -1,5 +1,9 @@
 # cli (development version)
 
+* `console_width()` now uses the `width` option while knitr renders a
+  document, instead of the width of the terminal. The `cli.width` option
+  still takes priority (#780).
+
 * The `rstudio` progress handler now works in RStudio, which reports
   `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
