@@ -19,6 +19,8 @@ These are the exact rules:
 \item If the \code{cli.width} option is set to a positive integer, it is used.
 \item If the \code{cli.width} option is set, but it is not a positive integer,
 and error is thrown.
+\item Otherwise, while knitr renders a document, the \code{width} option is used
+(80L if unset), because the output is not shown in the terminal.
 }
 
 Then we try to determine the size of the terminal or console window:
