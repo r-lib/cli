@@ -97,6 +97,18 @@ test_that("margin is squashed", {
   }))
 })
 
+test_that("format_inline() does not change the margin (#530)", {
+  f <- function(expr) {
+    testthat::capture_messages({
+      cli_text("text")
+      cli_h2("HEADER")
+      expr
+      cli_h2("HEADER")
+    })
+  }
+  expect_equal(f(format_inline("foo")), f(NULL))
+})
+
 test_that("before and after work properly", {
   expect_snapshot(local({
     cli_div(

@@ -53,8 +53,10 @@ cli__fmt <- function(
 
   old <- app$output
   oldsig <- app$signal
+  oldmargin <- app$margin
   on.exit(app$output <- old, add = TRUE)
   on.exit(app$signal <- oldsig, add = TRUE)
+  on.exit(app$margin <- oldmargin, add = TRUE)
   out <- rawConnection(raw(1000), open = "wb")
   on.exit(close(out), add = TRUE)
   app$output <- out

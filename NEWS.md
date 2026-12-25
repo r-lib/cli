@@ -1,5 +1,7 @@
 # cli (development version)
 
+* `format_inline()` and `cli_fmt()` no longer change the margins of the current document, so they do not remove empty lines from later output (@M-Colley, #530).
+
 * The `rstudio` progress handler now works in RStudio, which reports
   `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
