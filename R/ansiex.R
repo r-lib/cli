@@ -750,13 +750,15 @@ ansi_strtrim <- function(
   # use ansi_substr() and ansi_nchar(), which work correctly with wide
   # characters.
 
-  # if ellipsis is already longer than width, then we just return that
+  # if ellipsis is not shorter than width, then strings that need to be
+  # truncated become the (possibly truncated) ellipsis
   tw <- ansi_nchar(ellipsis, "width")
-  if (tw == width) {
-    x[] <- ellipsis
-    return(x)
-  } else if (tw > width) {
-    x[] <- ansi_strtrim(ellipsis, width, ellipsis = "")
+  if (tw >= width) {
+    long <- !is.na(x) & ansi_nchar(x, "width") > width
+    if (tw > width) {
+      ellipsis <- ansi_strtrim(ellipsis, width, ellipsis = "")
+    }
+    x[long] <- ellipsis
     return(x)
   }
 

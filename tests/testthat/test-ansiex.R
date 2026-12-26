@@ -642,6 +642,18 @@ test_that("ansi_strtrim errors", {
   )
 })
 
+test_that("ansi_strtrim keeps NA and short strings for small widths", {
+  x <- c("", "ab", "abcd", NA)
+  expect_equal(
+    as.character(ansi_strtrim(x, 3, ellipsis = "...")),
+    c("", "ab", "...", NA)
+  )
+  expect_equal(
+    as.character(ansi_strtrim(x, 2, ellipsis = "...")),
+    c("", "ab", "..", NA)
+  )
+})
+
 test_that("ansi_strtrim edge cases", {
   expect_snapshot({
     ansi_strtrim("foobar", width = 3, ellipsis = "...")

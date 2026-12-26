@@ -1,5 +1,9 @@
 # cli (development version)
 
+* `ansi_strtrim()` no longer replaces `NA` values and strings that already fit
+  with the ellipsis when `width` is not larger than the width of the ellipsis
+  (@M-Colley).
+
 * The `rstudio` progress handler now works in RStudio, which reports
   `.Platform$GUI` as `"RStudio"` (@M-Colley, #650).
 
